@@ -104,6 +104,27 @@ if has_module:
   (constraint edge_clearance (min 0.15mm))
   (condition "A.Type != 'Pad' && A.insideArea('usb_area')"))
 ''')
+# 3-row nice!nano boards: Freerouting couldn't fit the side USB-C's D+/D-/5V run across the key field and
+# still finish the rows, so lay it in first, locked, along a clear path: up the outer edge (outside the
+# outer column) and along the back (behind the top row, in front of the screw holes) to just short of the
+# controller. Freerouting then joins both ends to the pigtail pads.
+fps = {f.GetValue(): f for f in b.GetFootprints()}
+if '3row' in os.path.basename(dst) and 'USB-C pigtail pads' in fps:
+    E = lambda x, y: pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(-y))   # ergogen (y up) -> KiCad
+    edge = b.GetBoardEdgesBoundingBox()
+    j1 = pcbnew.ToMM(fps['USB-C pigtail pads'].GetPosition().x)
+    j2 = pcbnew.ToMM(fps['nano pigtail pads'].GetPosition().x)
+    left = j1 < j2
+    xe = pcbnew.ToMM(edge.GetLeft()) + 0.075 if left else pcbnew.ToMM(edge.GetRight()) - 0.075
+    sgn = 1 if left else -1
+    nets = b.GetNetsByName()
+    for net, w, dx, y_back in (('VBUS', 0.4, 0.95, 62.5), ('USB_DM', 0.25, 1.7, 61.7), ('USB_DP', 0.25, 2.45, 60.95)):
+        x = xe + sgn * dx
+        pts = [(x, -11), (x, y_back), (j2 - sgn * 8, y_back)]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            t = pcbnew.PCB_TRACK(b); t.SetStart(E(x0, y0)); t.SetEnd(E(x1, y1)); t.SetWidth(pcbnew.FromMM(w))
+            t.SetLayer(pcbnew.B_Cu); t.SetNet(nets[net]); t.SetLocked(True); b.Add(t)
+    print('usb pre-route', 'left' if left else 'right', 'edge', round(xe, 2))
 pcbnew.SaveBoard(dst, b)
 # KiCad 7's python API doesn't expose netclass patterns, and ergogen pins every net to Default.
 # So: rewrite the project file's patterns, then set the class on each power net for the DSN export.
@@ -132,6 +153,16 @@ keep = [n for n in names if n not in POWER]
 moved = [n for n in names if n in POWER]
 t = t[:m.start(1)] + ' '.join(keep) + t[m.end(1):]
 t = t.replace('(class Power\n', '(class Power ' + ' '.join(moved) + '\n', 1)
+# USB D+/D- (thin build, and the nice!nano boards' pigtail pads): their own class at signal width.
+# Full-speed USB (12 Mbit/s) needs no impedance control; keeping the pair on one layer made the long run
+# from the side-edge connector to the controller unroutable between the switches, so either layer is allowed.
+if ' USB_DP' in t and ' USB_DM' in t:
+    m = re.search(r'\(class kicad_default ((?:[^()]|\n)*?)\n\s*\(circuit', t)
+    names = [n for n in m.group(1).split() if n not in ('USB_DP', 'USB_DM')]
+    t = t[:m.start(1)] + ' '.join(names) + t[m.end(1):]
+    body = re.search(r'\(class kicad_default (?:[^()]|\n)*?\n(\s*\(circuit(?:.|\n)*?\n    \))', t).group(1)
+    i = t.index('    (class Power')
+    t = t[:i] + '    (class USB USB_DM USB_DP\n' + body.lstrip('\n') + '\n' + t[i:]   # same via and rules as signals
 # Freerouting rounds angled tracks a little under the clearance; give it 5 um of slack on the 0.15 mm boards
 t = t.replace('(clearance 150.1', '(clearance 155')
 open(dsn, 'w').write(t)

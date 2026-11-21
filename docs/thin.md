@@ -9,7 +9,7 @@ matrix, pogo connector and docking as the 3-row build, and the same nice!nano fi
 
 ![Side view: flat top, caps standing proud](img/case_thin_side.png)
 
-![Back edge: the USB-C notch](img/case_thin_back.png)
+![Outer edge: the USB-C notch, reachable while docked](img/case_thin_usb.png)
 
 **Everything fits inside the stock keyboard's 7.8 mm, which includes its keys**, so it should go
 into the folio like the stock one. The top is one flat plate at 6.1 mm with the keycaps standing
@@ -48,7 +48,7 @@ thin one 7.8 mm, the stock keyboard's own thickness including its keys.
 | PCB | 2.8 – 3.6 | Ordered at **0.8 mm**, on standoffs with heat-set inserts. M2 low-head screws from the top |
 | PG1316S switch + cap | 3.6 – 7.8 | 4.2 mm tall with its cap. The key tops match the stock keyboard's thickness |
 | nRF52840 module | 3.6 – 5.65 | Raytac MDBT50Q-1MV2 on the PCB. The plate above it is pocketed to a 0.3 mm skin |
-| USB-C | 2.0 – 5.2 | Mid-mount receptacle in a notch in the PCB's back edge |
+| USB-C | 2.0 – 5.2 | Mid-mount receptacle in a notch in the PCB's outer side edge |
 | Flat top plate | 5.3 – 6.1 | One plane over everything. Caps rise 1.7 mm through it |
 
 A nice!nano is 3.2 mm tall, almost as tall as a switch with its cap, so no flat top could cover it
@@ -62,7 +62,7 @@ The nice!nano's parts go straight onto the PCB, and JLC places them with everyth
 | Part | What | LCSC |
 |---|---|---|
 | Raytac MDBT50Q-1MV2 | nRF52840 module with chip antenna, 10.5 × 15.5 × 2.05 mm. Its antenna end sits at the back edge, with no copper under or beside it | C5118826 |
-| 16-pin mid-mount USB-C | Sits in a 9.1 × 5.5 mm notch in the PCB's back edge (footprint from the nRFMicro) | C168688 |
+| 16-pin mid-mount USB-C | Sits in a 9.1 × 5.5 mm notch in the PCB's outer side edge (footprint from the nRFMicro), with its ESD clamp and CC resistors beside it | C168688 |
 | TP4054 | Li-ion charger, 100 mA (10 kΩ on PROG), as on the nRFMicro | C32574 |
 | AO3401A + B5819W | Power path: with USB plugged in, the board runs from USB through the Schottky and the P-MOSFET disconnects the cell; without USB the cell (through the slide switch) feeds the nRF52840's VDDH. Same as the nRFMicro | ? |
 | USBLC6-2SC6 | ESD clamp on D+, D− and VBUS | C7519 |
@@ -97,8 +97,20 @@ gets it back.
   LEDs with resistors. The PCB's underside is bare.
 * **No nice!view:** it's too tall. The three status LEDs (same pins and firmware as the LED option)
   show through holes in the top plate.
-* **No nice!nano:** see *On-board controller* above. The USB-C port sits at the bottom of a 12.5 mm
-  wide notch in the case's back edge, because a plug's overmold is taller than the case.
+* **No nice!nano:** see *On-board controller* above. The USB-C port is on each half's **outer
+  side edge** (the mono's left edge), between the cell and the outer column, so a cable plugs in while
+  the keyboard is docked on the laptop. It sits at the bottom of a 12.5 mm wide notch in the case wall,
+  because a plug's overmold is taller than the case. One docking-magnet site moved 5 mm back to clear it.
+* **Power switch:** on the same outer edge, 15 mm in front of the USB-C, lever out through a slot in
+  the side wall, so it's reachable while docked too.
+* **USB routing:** the port is about 115 mm of track from the nRF52840's USB pins. That's fine for
+  full-speed USB (12 Mbit/s, the nRF52840's only speed): at that rate the run is electrically short, so it
+  needs no impedance control or length matching, and moving the controller closer wouldn't change
+  much. D+ and D− get their own net class with ground pour on both layers around them, the USBLC6 ESD
+  clamp sits right at the connector, and the nRF52840's USB series resistors are built in. On
+  ATmega32U4 boards, flaky USB is more often down to missing series resistors, a missing UCAP or VBUS
+  capacitor, or a bad crystal than to the distance from the port (a guess, since that board wasn't
+  checked).
 * **Battery:** a **403040** cell (4.0 × 30 × 40 mm, typically about 500 mAh; check the one you buy)
   in the empty front corner of each half, in front of the outer columns. The PCB has a notch there,
   open to the front edge, and the floor under it is 0.6 mm, so the cell sits at 0.6 – 4.6 mm, with

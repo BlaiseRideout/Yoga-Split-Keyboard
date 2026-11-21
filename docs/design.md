@@ -219,48 +219,76 @@ Amazon, so the longer pins add about $2 to a build.
 That gives the UHK / Dygma-style "click together" join. A mechanical alternative is a sliding
 dovetail key printed separately. It's not modelled here, but it would replace the dowel holes.
 
+## USB-C on the outer side edges
+
+![USB-C socket in the left half's outer wall (3-row case)](img/case_usb_side.png)
+
+When the halves are docked on the lower screen, the back edge sits against the hinge, so each half's
+USB-C socket is in its **outer side wall** instead: the left half's on its left edge, the right half's
+on its right edge (the mono has one, on its left edge). The nice!nano's own port still faces the back, so the socket is
+an extension:
+
+```
+ side wall                           PCB tracks                           nice!nano
+ USB-C socket ─ 4 wires ─ [usb_edge pads: 5V D- D+ GND] ═══════ [usb_nano pads] ─ 4 wires ─ USB-C plug ─┘
+ (4-pin breakout)                                                                (short pigtail)
+```
+
+* **Parts per half:** a 4-pin USB-C socket breakout (receptacle on a ~10 mm board, pads for VBUS,
+  D−, D+ and GND, **with 5.1 kΩ CC resistors on the board**, or a USB-C charger won't give it 5 V),
+  and a USB-C plug with four solder wires (a bare solder-type plug, not an overmolded cable). Both are
+  through-hole wire joints, no SMD soldering.
+* **Where:** the breakout lies on the PCB top in the empty corner in front of the outer column, its
+  receptacle through a 9.4 × 3.7 mm slot in the wall, with a 12.5 mm × 1.2 mm deep recess outside so a
+  cable's overmold can seat the plug. Glue it down. The `usb_edge` pads are just inboard of it. The
+  `usb_nano` pads sit behind the nice!nano, under its plug.
+* **Power switch beside it:** the slide switch moved from the back edge to the same outer wall, just in
+  front of the socket (toward the front edge), lever out through a slot, so both are reachable while
+  docked. On the Choc boards the front-outer mounting hole moved 12 mm inboard to make room.
+* **Controller moved:** the nice!nano and nice!view sit **9 mm further forward** than before, so the plug
+  and its wires fit between the nano's port and the back wall. The status LEDs, battery pads, charge
+  link and reset pads moved with them (see the configs).
+* **USB signal quality:** the extension adds about 130 mm of D+/D− track and wire. That's fine for
+  full-speed USB (12 Mbit/s, which is all the nRF52840 does): its edges are slow enough that the run
+  is electrically short, and no impedance control is needed. Keep the wires short and twisted together.
+* **Routing:** on the 3-row boards the D+/D−/5V run is laid in first, locked, up the outer edge and
+  along the back behind the top row (`tools/prep_dsn.py`), because the autorouter couldn't fit it
+  across the key field and still finish the rows.
+
 ## Charging both halves from one cable (split only)
 
-When the halves are joined, a 2-pin magnetic pogo connector in the join wall links their batteries,
-so plugging USB into **either** half charges **both**.
+Because USB 5 V is now on each PCB, the charge link carries **5 V**, not the battery rail. When the
+halves are joined, a 2-pin magnetic pogo connector in the join wall links them, so plugging USB into
+**either** half charges **both**, each with its own nice!nano charger.
 
 ```
- left half                                                  right half
- LiPo+ ─ PTC 0.1 A ─ 10 Ω ─┬──────┐  pogo  ┌──────┬─ 10 Ω ─ PTC 0.1 A ─ LiPo+
-                          TVS     │        │     TVS
- GND ─────────────────────┴───────┴(2 pins)┴──────┴──────────────────── GND
+ left half                                                           right half
+ 5V ─┬─▶|─┬─ PTC 0.2 A ─┬──────┐  pogo  ┌──────┬─ PTC 0.2 A ─┬─|◀─┬─ 5V
+     └─|◀─┘   (1N5819)  TVS    │        │     TVS            └─▶|─┘
+ GND ───────────────────┴──────┴(2 pins)┴──────┴──────────────────── GND
 ```
 
-* **Why the battery rail and not USB 5 V:** the nice!nano doesn't bring VBUS out to a header pin.
-  Its RAW pin is the battery rail, fed by its own charger. Passing 5 V across would need a second
-  USB-C port and charger on each PCB. Linking the battery rails needs only three cheap parts per half.
-* **How it charges:** the plugged-in nice!nano's charger feeds its own cell directly, and the other
-  cell through the 20 Ω total link resistance. The two cells stay within ~0.1 V of each other. The
-  nice!nano charges at about 100 mA, so two ~200 mAh cells take roughly 4–5 hours from flat. That's
-  slower than one, but it only has to happen once.
-* **Protection:** the 10 Ω resistors cap the equalising current when you join a full half to a flat
-  one (≤ ~0.1 A). Each PTC fuse trips if the exposed contacts get shorted, for example by a stray
-  magnet or a paperclip, and resets once the short is removed. Each cell's own protection board
-  stays in circuit as well.
+* **How it works:** each half has a Schottky diode out to the link and one back in. The plugged-in half
+  drives the link through its "out" diode; the other half takes it through its "in" diode, so its
+  nice!nano sees about 4.5 V on VBUS and charges its own cell as if it were plugged in. Each cell is
+  charged by its own charger, at its own rate, and the two cells are never connected to each other.
+* **Both plugged in:** the two diode drops in each direction make a ~0.6 V dead band, so two chargers
+  at slightly different voltages don't push current into each other.
+* **Unplugged:** the link is dead (0 V), so nothing drains either battery and the contacts are safe.
+  This replaces the earlier battery-rail link, which splitkb's FAQ warns against.
+* **Protection:** each PTC (0.2 A hold) trips if the exposed contacts get shorted, for example by a stray
+  magnet or a paperclip, and resets once the short is removed.
 * **ESD:** the pogo contacts are exposed whenever the halves are apart, so each half has a
-  **P4KE10A TVS diode** (through-hole, DO-41) from the contact to GND, right beside the 10 Ω
-  resistor. It clamps a static discharge before it reaches the cell or the nice!nano. Its standoff is
-  8.55 V, about twice the cell's 4.2 V, so it doesn't conduct in normal use: its leakage is at most
-  10 µA even at 8.55 V and far below that at 4.2 V. The THT and SMT boards both use this part, because
-  a low-profile SMD TVS would be the only SMD part on the THT build. Fit it flat on the top side, band
-  toward the pogo contact (the round pad, net LINK_B).
-* **A note from the nice!nano docs:** splitkb's FAQ warns against joining two halves' batteries
-  directly, because of unbalanced charging and shorts while unplugging. The link handles both: the
-  10 Ω resistors limit the balancing current to about 0.1 A and the PTCs trip on a short. Still, it
-  isn't something Nice Keyboards designed for, so if a cell ever runs warm while linked, run the
-  halves apart.
-* **Power switches:** the link sits on the battery side of each power switch, so the cells
-  equalise even when both switches are off. To charge, the half you plug in must have its switch
-  **on**, the same as charging a single nice!nano today.
-* **Apart, on the desk:** each half charges from its own USB-C port as before.
+  **P4KE6.8A TVS diode** (through-hole, DO-41) from the contact to GND. Its 5.8 V standoff sits above USB's
+  5.25 V maximum, so it doesn't conduct in normal use. Fit it flat on the top side, band toward the pogo
+  contact (the round pad, net LINK_B).
+* **Power switches:** the link is on the USB side, so it charges a half whatever its power switch says,
+  the same as plugging that half in.
+* **Apart, on the desk:** each half charges from its own side socket.
 * **Parts:** a generic 2-pin right-angle magnetic pogo pair (spring pins on the left, flat targets on
-  the right), plus per half a PTC (0.1 A hold), a 10 Ω resistor and a P4KE10A TVS diode. On the THT build these are a radial
-  Bourns MF-R010, bent flat, and an axial DIN0204. On the SMT build they're 1206 SMD parts placed by JLC.
+  the right; through-hole on every build), plus per half two Schottky diodes, a 0.2 A PTC and a
+  P4KE6.8A TVS diode. On the THT build these are 1N5819 (DO-41) and a radial Bourns MF-R020, bent flat.
+  On the SMT build they're B5819W (SOD-123) and a 1206 PTC placed by JLC.
   Pogo modules vary by vendor, so check the `chg_link` land pattern against the one you buy.
   The case has a 6.6 mm wide slot in each join wall for it, open at the top so the PCB drops in.
 
@@ -271,9 +299,8 @@ so plugging USB into **either** half charges **both**.
   over USB; otherwise it uses Bluetooth. `&out OUT_TOG` on the BOARD layer (the key next to
   `BT_SEL 4`) switches between them by hand, for example to stay on Bluetooth while charging from a
   laptop port. NKRO works over USB too.
-* **Port access:** the case has a 12.5 × 6.5 mm USB-C opening in the **back edge** of each half
-  (and of the mono), right behind the controller. So a cable fits while the board is docked: near
-  the hinge, it runs back toward the hinge; at the front edge, it runs over the lower screen.
+* **Port access:** the USB-C socket is in the **outer side wall** of each half (the left wall on the
+  mono), so a cable fits while the board is docked (see "USB-C on the outer side edges" above).
 * **Split caveat:** in stock ZMK only the left half talks USB. The right half still reaches the left
   over Bluetooth, even when the left is wired. So a wired split still needs the right half charged.
   Joined, the charge link keeps both halves topped up from the one cable. The mono has no such caveat.
@@ -291,7 +318,7 @@ pads yet. **Fit one or the other on a half, never both,** because the LEDs share
   pin: red from CS (D1), green from MOSI (D2), blue from SCK (D3). Resistors: 680 Ω for red, 150 Ω
   for green and blue (axial DIN0204, mounted on the bottom like the diodes). The nRF52840's pins
   only source a few mA, so buy high-brightness diffused LEDs. Raise the values if they're too bright.
-* **Fitting:** the LEDs sit between the nice!view header and the battery pads. Seat them flat on the
+* **Fitting:** the LEDs sit just in front of the nice!view header. Seat them flat on the
   PCB. At 5.3 mm tall, their domes sit in 3.3 mm holes in the top frame, 0.3 mm under the top.
   Print the frame with `display = "leds"` (the `*_leds.stl` files) for the three holes instead of
   the window.
@@ -312,7 +339,7 @@ pads yet. **Fit one or the other on a half, never both,** because the LEDs share
 ## Electrical
 
 * MCU: nice!nano v2 (or any Pro Micro-footprint nRF52840). Battery → MSK-12C02 switch → RAW.
-  On the split boards, the battery also goes to the charge link (above).
+  On the split boards, USB 5 V also goes to the charge link (above).
 * Display: nice!view on the standard ZMK pins (CS = D1, MOSI = D2, SCK = D3), header order
   MOSI, SCK, VCC, GND, CS. Or, instead of the screen, three status LEDs on the same three pins
   (see above).

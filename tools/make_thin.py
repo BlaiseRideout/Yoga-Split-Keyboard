@@ -10,7 +10,7 @@ Starts from ergogen-3row/config.yaml (run tools/make_3row.py first) and changes:
   0805 status LEDs and resistors (no nice!view: it's too tall), no reset (P0.18 is an inner pad; &bootloader on the Adjust layer and SWD instead);
 * battery: a 4 x 30 x 40 mm cell (403040) in a notch in the PCB's front corner, on a thinned floor;
 * no nice!nano: its nRF52840 goes on the board as a Raytac MDBT50Q-1MV2 module (2.05 mm tall, antenna at
-  the back edge) with a mid-mount USB-C in a notch in the back edge, a TP4054 charger, a USBLC6-2SC6 ESD
+  the back edge) with a mid-mount USB-C in a notch in the outer side edge, a TP4054 charger, a USBLC6-2SC6 ESD
   clamp, a P-MOSFET power path (USB runs the board with the switch off, as on a nice!nano), a 32.768 kHz
   crystal and a 1 x 4 through-hole SWD header. The module pins are wired so that the nice!nano firmware runs on it
   (see config/boards/shields/yoga_thin_mcu); footprints come from tools/gen_ctrl_footprints.py;
@@ -42,21 +42,28 @@ m = re.search(r'(  pcb_mono:\n    - what: rectangle\n      size: [^\n]*\n      c
 assert m
 s = s[:m.end()] + CELL.format(x=16) + CELL.format(x=246) + s[m.end():]
 
-# --- USB-C notches in the back edge (9.14 x 5.5 mm, see ergogen/footprints/usbc_mid.js): one per board, so
-# the left/right/mono outlines each get their own. USB_X is the connector's centre for each board.
-USB_X = {'left': 118.9, 'right': 262 - 118.9, 'mono': 118.9 + 18}
-USB_Y = 72.6 - 5.5        # footprint origin: the notch runs from here to the back edge (y = 72.6)
+# --- USB-C notches in the outer side edges (9.14 x 5.5 mm, see ergogen/footprints/usbc_mid.js), so the port
+# can be reached while the keyboard is docked on the laptop: the left half's on its left edge, the right half's
+# on its right edge, the mono's on its left edge. Between the battery notch and the outer column's first key.
+EDGE_L = -14.15                          # the PCB's outer edges (x), from the ergogen outline
+USB_Y = 1.8                              # connector centre line (y)
+USB_X = {'left': EDGE_L + 5.5, 'right': 262 - (EDGE_L + 5.5), 'mono': EDGE_L + 5.5}   # footprint origin
+USB_R = {'left': 90, 'right': -90, 'mono': 90}
+SW_Y = -15   # power switch on the outer edge, its body centre 4.65 mm in from the edge
+SW_X = {'left': EDGE_L + 4.65, 'right': 262 - (EDGE_L + 4.65), 'mono': EDGE_L + 4.65}
+SW_R = {'left': 90, 'right': -90, 'mono': 90}
 s = s.replace('  pcb_mono:\n', '  _pcb_base:\n', 1)
 NOTCH = '''    - what: rectangle
       operation: subtract
-      size: [9.14, 6.5]
+      size: [6.5, 9.14]
       adjust.shift: [{x:g}, {y:g}]
 '''
-s = s.replace('  _left_clip:\n', '  pcb_mono:\n    - _pcb_base\n' + NOTCH.format(x=USB_X['mono'], y=USB_Y + 3.25) +
-              '  _left_clip:\n', 1)
+def notch(side):
+    x = EDGE_L + 5.5 - 3.25
+    return NOTCH.format(x=262 - x if side == 'right' else x, y=USB_Y)
+s = s.replace('  _left_clip:\n', '  pcb_mono:\n    - _pcb_base\n' + notch('mono') + '  _left_clip:\n', 1)
 for side in ('left', 'right'):
-    s = s.replace(f'  pcb_{side}:\n    - pcb_mono\n', f'  pcb_{side}:\n    - _pcb_base\n' +
-                  NOTCH.format(x=USB_X[side], y=USB_Y + 3.25), 1)
+    s = s.replace(f'  pcb_{side}:\n    - pcb_mono\n', f'  pcb_{side}:\n    - _pcb_base\n' + notch(side), 1)
 
 # --- footprint blocks, section by section
 def blocks(sec):
@@ -92,7 +99,9 @@ def centre(side, keys_where, col_net, row_net):
     t = [fp('switch', 'pg1316s', where=keys_where, params=f'{{from: "{{{{colrow}}}}", to: "{{{{{col_net}}}}}", keycaps: true}}'),
          fp('diode', 'diode_sod123', where=keys_where, adjust='{shift: [9, 0], rotate: 90}',
             params=f'{{side: F, from: "{{{{colrow}}}}", to: "{{{{{row_net}}}}}"}}')]
-    t.append(fp('power', 'power_switch', X(93) + m, 68, 0, '{from: BAT_P, to: SW_OUT}'))
+    # slide switch on the outer side edge, below the USB-C (between it and the front-left mounting hole),
+    # lever out through the side wall so it can be reached while docked
+    t.append(fp('power', 'power_switch', SW_X[side], SW_Y, SW_R[side], '{from: BAT_P, to: SW_OUT}'))
     # the cell (403040, 4 x 30 x 40 mm) sits in a notch in the PCB in the front corner, on a thinned
     # floor, so it's 4 mm thick without making the case thicker; its leads go to these pads
     t.append(fp('battery', 'battery_pads', 39.5 if side != 'right' else 262 - 39.5, -8, 90, '{pos: BAT_P, neg: GND}'))
@@ -123,7 +132,8 @@ MODULE_FIXED = {1: 'GND', 2: 'GND', 15: 'GND', 33: 'GND', 55: 'GND', 17: 'XL1', 
 
 def controller(side, Y, mcu_nets):
     """the on-board nRF52840 and its support parts, around the old nice!nano spot"""
-    mx = 118.9 + 18 if side == 'mono' else (262 - 118.9 if side == 'right' else 118.9)
+    mx = 118.9 + 18 if side == 'mono' else (262 - 118.9 if side == 'right' else 118.9)   # charger cluster
+    ux = lambda x: 262 - x if side == 'right' else x
     nets = dict(MODULE_FIXED)
     for pin, net in mcu_nets.items():
         nets[PROMICRO_TO_PAD[pin]] = net
@@ -132,11 +142,12 @@ def controller(side, Y, mcu_nets):
     cin = 'VBUS' if side == 'mono' else 'CHG_IN'
     t = ['      # on-board controller: Raytac MDBT50Q-1MV2 (nRF52840), antenna at the back edge',
          fp('mcu', 'mdbt50q', Y(106.3), 64.85, 0, f'{{designator: IC, value: "MDBT50Q-1MV2", {params}}}'),
-         fp('usb', 'usbc_mid', mx, 72.6 - 5.5, 0,
+         '      # USB-C on the outer edge, with its ESD clamp and CC resistors beside it',
+         fp('usb', 'usbc_mid', USB_X[side], USB_Y, USB_R[side],
             '{designator: J, value: "USB-C 16P mid-mount", A1: GND, S1: GND, A4: VBUS, A5: CC1, B5: CC2, A6: USB_DP, B6: USB_DP, A7: USB_DM, B7: USB_DM}'),
-         fp('esd', 'sot23', mx, 62, 0, '{designator: IC, value: "USBLC6-2SC6", P1: USB_DP, P6: USB_DP, P3: USB_DM, P4: USB_DM, P2: GND, P5: VBUS}'),
-         fp('r_cc1', 'smd_0805', mx + 3.7, 62, 90, r('R', 'CC1', 'GND', '5.1k 0805')),
-         fp('r_cc2', 'smd_0805', mx - 3.7, 62, 90, r('R', 'CC2', 'GND', '5.1k 0805')),
+         fp('esd', 'sot23', ux(-4.6), USB_Y, 0, '{designator: IC, value: "USBLC6-2SC6", P1: USB_DP, P6: USB_DP, P3: USB_DM, P4: USB_DM, P2: GND, P5: VBUS}'),
+         fp('r_cc1', 'smd_0805', ux(-1.2), USB_Y + 2.6, 0, r('R', 'CC1', 'GND', '5.1k 0805')),
+         fp('r_cc2', 'smd_0805', ux(-1.2), USB_Y - 1.6, 0, r('R', 'CC2', 'GND', '5.1k 0805')),
          '      # Li-ion charger, 100 mA (PROG 10k); its CHRG output is unused. On the split halves it runs from',
          '      # CHG_IN: this half\'s USB 5 V through a Schottky, or the other half\'s over the charge link',
          fp('chg', 'sot23', mx, 56, 0, f'{{designator: IC, value: "TP4054", pins: 5, P2: GND, P3: BAT_P, P4: {cin}, P5: PROG}}'),

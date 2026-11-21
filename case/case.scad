@@ -51,7 +51,7 @@ dowel_boss   = 1.0;   // plastic around the pocket where it runs into the cavity
 function mx(x) = 2*cx - x;  // mirror across split line
 
 holes_left  = is_mx ? [[-11.5,72],[0,-25],[40,-22],[47.6,73.6],[123.4,73.9],[123.4,-27]]
-                    : [[-8,66],[-8,-28],[40,-24],[47.5,69],[101.3,68],[122.5,-30]];
+                    : [[-8,66],[4,-28],[40,-24],[47.5,69],[101.3,68],[122.5,-30]];
 holes_right = [for (h = holes_left) [mx(h[0]), h[1]]];
 
 // Candidate docking-magnet sites. Exact positions of the stock keyboard's magnets are NOT published:
@@ -59,38 +59,46 @@ holes_right = [for (h = holes_left) [mx(h[0]), h[1]]];
 dock_left   = is_mx
             ? [[-9,74],[10,74],[25,74],[95,74],[112,74],      // back edge, clear of the hotswap sockets
                [-12,40],[-12,10],
-               [-6,-29.5],[20,-29.5],[46,-29.5],[110,-31],
+               [10,-29.5],[20,-29.5],[46,-29.5],[110,-31],
                [119,2],[121,38]]
             : [[-9,71],[20,71],[40,71],[75,71],[110,71],
                [-10.5,40],[-10.5,10],
-               [-6,-32.5],[20,-32.5],[46,-32.5],[110,-32.5],
+               [10,-32.5],[20,-32.5],[46,-32.5],[110,-32.5],
                [119,2],[121,38]];   // last two: centre area, under the battery / controller
 dock_right  = [for (p = dock_left) [mx(p[0]), p[1]]];
 
 nano_x      = is_mx ? (variant == "left" ? 115 : variant == "right" ? 147.3 : 131.15)
                     : (variant == "left" ? 113 : variant == "right" ? 149 : 131);
-switch_x    = is_mx ? (variant == "left" ? 100 : variant == "right" ? 162.3 : 115)
-                    : (variant == "left" ? 93  : variant == "right" ? 169 : 114);
-reset_xy    = is_mx ? (variant == "left" ? [107,27] : variant == "right" ? [155.3,27] : [118,30])
-                    : (variant == "left" ? [104,28] : variant == "right" ? [158,28] : [118,28]);
-view_y      = is_mx ? 51.6 : 49.6;   // nice!view centre (display window)
+// power switch on the outer side wall, below the USB-C socket (see ergogen power); its lever's y
+switch_y    = is_mx ? (variant == "right" ? -24.4 : -26.4) : -28;
+reset_xy    = is_mx ? (variant == "left" ? [106,19] : variant == "right" ? [156.3,19] : [118,30])
+                    : (variant == "left" ? [101.5,28] : variant == "right" ? [160.5,28] : [118,28]);
+view_y      = is_mx ? 42.6 : 40.6;   // nice!view centre (display window)
+nano_y      = is_mx ? 45 : 43;       // nice!nano centre; its USB-C port faces the back wall
 // optional status LEDs (3 mm, R/G/B) in place of the nice!view, see ergogen led_r/led_g/led_b
 led_x       = is_mx ? (variant == "left" ? [110, 113.8, 117.6] : variant == "right" ? [152.3, 148.5, 144.7]
                                                                  : [127.35, 131.15, 134.95])
                     : (variant == "left" ? [108.2, 112, 115.8] : variant == "right" ? [153.8, 150, 146.2]
                                                                  : [127.2, 131, 134.8]);
-led_y       = is_mx ? 31.3 : 29.2;
+led_y       = is_mx ? 21.8 : 19.8;
 // display opening in the frame: nice!view window, or three light holes the LED domes sit in
 module display2d() {
     if (display == "leds") for (x = led_x) translate([x, led_y]) circle(d = 3.3, $fn = 32);
     else translate([nano_x - 7.3, view_y - 18.3]) square([14.6, 36.6]);
 }
-usb_z       = pcb_top + 3.0;
+
+// USB-C on the outer side wall (reachable while docked): a 4-pin USB-C socket breakout lies on the PCB
+// top with its receptacle through a slot in the wall; wires run from it to the usb_edge pads, and a short
+// plug pigtail joins the usb_nano pads to the nice!nano (see ergogen usb_edge / usb_nano).
+usb_y       = is_mx ? -14.5 : -16;              // socket centre along the wall, see ergogen usb_edge
+pcb_edge_l  = is_mx ? -14.0 : -14.15;           // PCB outer (left) edge
+usb_side_z  = pcb_top + 2.6;                    // receptacle centre: 1 mm breakout board + 3.2 mm shell
+usb_recess  = 1.2;                              // plug-overmold recess in the 2 mm wall (0.8 mm left)
 
 // pins at the two ends of the join (most leverage against twisting), magnets between them
 join_mag_y  = is_mx ? [-5, 20, 50] : [-8, 18, 48];
 dowel_y     = is_mx ? [-20, 70] : [-24, 66];
-link_y      = is_mx ? 29.5 : 28;   // charge-link pogo connector (centre), see ergogen chg_link
+link_y      = is_mx ? 27 : 26.5;   // charge-link pogo connector (centre), see ergogen chg_link
 
 env_file    = str(odir, variant == "left" ? "envelope_left.dxf"
             : variant == "right" ? "envelope_right.dxf" : "envelope.dxf");
@@ -150,12 +158,27 @@ module tray() {
         for (h = holes) translate([h[0], h[1], floor_t - 0.4]) cylinder(d = insert_d, h = 10, $fn = 24);
         // docking magnet pockets: blind, opened from the inside so the bottom face stays smooth on the screen
         for (p = dock) translate([p[0], p[1], dock_skin]) cylinder(d = dock_mag_d, h = dock_mag_h + 0.01, $fn = 32);
-        // USB-C opening above the nice!nano
-        translate([nano_x, 80, usb_z]) cube([12.5, 20, 6.5], center = true);
+        // USB-C socket in the outer side wall
+        usb_side_cut();
         // power switch lever slot
-        translate([switch_x, 80, pcb_top + 1.9]) cube([6, 20, 3.6], center = true);   // C&K OS102011MA1Q lever
+        translate([variant == "right" ? mx(pcb_edge_l) + 7.4 : pcb_edge_l - 7.4, switch_y, pcb_top + 1.9])
+            cube([20, 6, 3.6], center = true);   // C&K OS102011MA1Q / MSK-12C02 lever, through the outer side wall
         // split-face features
         if (variant != "mono") join_features();
+    }
+}
+
+// receptacle slot through the outer wall, plus a recess so a cable's overmold can seat the plug fully
+module usb_side_cut() {
+    sides = variant == "right" ? [1] : [-1];   // the mono has one, on the left
+    for (s = sides) {
+        xo = s < 0 ? pcb_edge_l - pcb_gap - wall : mx(pcb_edge_l) + pcb_gap + wall;   // outer face
+        translate([xo, usb_y, usb_side_z]) rotate([0, 0, s < 0 ? 0 : 180]) {
+            // slot: 9.4 x 3.7 (USB-C shell 8.94 x 3.26), through the wall into the cavity
+            translate([-1, -4.7, -1.85]) cube([wall + pcb_gap + 2, 9.4, 3.7]);
+            // overmold recess, open at the top through the frame edge
+            translate([-1, -6.25, -3.25]) cube([usb_recess + 1, 12.5, 20]);
+        }
     }
 }
 
@@ -186,6 +209,7 @@ module join_features() {
 module frame() {
     // sits on top of the tray walls, flush with the outside; a 1 mm rim drops inside the walls to locate it.
     // Covers controller, battery and the border; keycaps rise through the key opening.
+    difference() {
     translate([0,0,wall_top]) linear_extrude(frame_t) difference() {
         envelope();
         caps2d();
@@ -193,6 +217,8 @@ module frame() {
         display2d();
         // reset button access
         translate(reset_xy) circle(d = 3, $fn = 24);
+    }
+    usb_side_cut();
     }
     // locating rim
     translate([0,0,wall_top - rim_h]) linear_extrude(rim_h) difference() {
@@ -202,6 +228,10 @@ module frame() {
         display2d();
         if (variant != "mono") for (y = dowel_y)
             translate([cx - 9, y - dowel_d / 2 - dowel_boss - 0.5]) square([18, dowel_d + 2 * dowel_boss + 1]);
+        // cut back over the USB-C plug pigtail behind the nice!nano and over the side-wall socket
+        translate([nano_x - 7, nano_y + 15]) square([14, 50]);
+        for (x = variant == "right" ? [mx(pcb_edge_l)] : [pcb_edge_l])
+            translate([x - 16, usb_y - 18]) square([32, 25]);   // and the power switch below it
     }
 }
 rim_h = 1.0;

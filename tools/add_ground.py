@@ -37,9 +37,29 @@ for item in old:
 b.BuildConnectivity()
 c = b.GetConnectivity()
 dang = [t for t in b.GetTracks() if t.GetClass() == 'PCB_TRACK' and c.TestTrackEndpointDangling(t, False)]
+# A locked (pre-routed) track that the router joined partway along is trimmed back to that joint instead.
+def trim(t):
+    net = t.GetNetCode(); a, e = t.GetStart(), t.GetEnd(); L = (e - a).EuclideanNorm()
+    if L == 0: return False
+    pts = []
+    for o in b.GetTracks():
+        if o is t or o.GetNetCode() != net: continue
+        for q in ((o.GetPosition(),) if o.GetClass() == 'PCB_VIA' else (o.GetStart(), o.GetEnd())):
+            u = ((q.x - a.x) * (e.x - a.x) + (q.y - a.y) * (e.y - a.y)) / L / L
+            px = a + pcbnew.VECTOR2I(int((e.x - a.x) * u), int((e.y - a.y) * u))
+            if 0 <= u <= 1 and (q - px).EuclideanNorm() <= t.GetWidth() // 2: pts.append((u, px))
+    joined = lambda p: any((p - q).EuclideanNorm() <= t.GetWidth() // 2 for _, q in pts)
+    for pad in b.GetPads():
+        if pad.GetNetCode() == net and pad.HitTest(a): pts.append((0, a))
+        if pad.GetNetCode() == net and pad.HitTest(e): pts.append((1, e))
+    if not pts: return False
+    if not joined(a): t.SetStart(min(pts, key=lambda p: p[0])[1])
+    if not joined(e): t.SetEnd(max(pts, key=lambda p: p[0])[1])
+    return True
+nd = 0
 for t in dang:
-    b.Remove(t)
-nd = len(dang)
+    if t.IsLocked() and trim(t): continue
+    b.Remove(t); nd += 1
 gnd = b.FindNet('GND')
 
 def layers(*ls):

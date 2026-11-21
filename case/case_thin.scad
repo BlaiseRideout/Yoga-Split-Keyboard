@@ -11,7 +11,7 @@
 // the plate's underside.
 //   0.0 - 1.0  floor; 0.6 mm under the cell
 //   0.6 - 4.6  403040 cell (4 x 30 x 40 mm) through a notch in the PCB's front corner
-//   2.0 - 5.2  mid-mount USB-C, in a notch in the PCB's back edge
+//   2.0 - 5.2  mid-mount USB-C, in a notch in the PCB's outer side edge
 //   2.8 - 3.6  PCB (0.8 mm), on standoffs; screws from the top
 //   3.6 - 5.65 MDBT50Q-1MV2 module; the plate above it is pocketed to a 0.3 mm skin
 //   3.6 - 7.8  PG1316S switch + cap (4.2 mm): the key tops
@@ -48,7 +48,7 @@ function mx(x) = 2 * cx - x;
 holes_left  = [[-8,66],[-8,-28],[40,-24],[47.5,69],[98.8,63],[122.5,-30]];   // see ergogen-thin
 holes_right = [for (h = holes_left) [mx(h[0]), h[1]]];
 dock_left   = [[-9,71],[20,71],[40,71],[75,71],[110,71],
-               [-10.5,40],[-10.5,10],
+               [-10.5,40],[-10.5,15],    // clear of the USB-C notch in the outer edge
                [-10.5,-20],[46,-32.5],[110,-32.5],   // the front-left corner holds the cell
                [119,2],[96,38]];                     // the controller pocket moved one site
 dock_right  = [for (p = dock_left) [mx(p[0]), p[1]]];
@@ -57,9 +57,12 @@ dowel_y     = [-24, 66];
 link_y      = 28;
 
 side_x   = function(x) variant == "right" ? mx(x) : variant == "mono" ? x + 18 : x;
-usb_x    = side_x(118.9);           // USB-C centre (tools/make_thin.py USB_X)
+// USB-C on the outer side edge (tools/make_thin.py USB_X/USB_Y/USB_R): origin = the inner end of its PCB notch
+usb_o    = variant == "right" ? [262 + 14.15 - 5.5, 1.8] : [-14.15 + 5.5, 1.8];
+usb_rot  = variant == "right" ? -90 : 90;
+module at_usb() translate(usb_o) rotate(usb_rot) children();
 module_xy = [side_x(106.3), 64.85];  // MDBT50Q-1MV2 centre
-switch_x = variant == "mono" ? 111 : side_x(93);
+switch_y = -15;   // power switch on the outer side edge, below the USB-C (tools/make_thin.py SW_Y)
 led_xy   = [for (y = [3, 6.5, 10]) [side_x(119.5), y]];
 
 holes = variant == "left" ? holes_left : variant == "right" ? holes_right : concat(holes_left, holes_right);
@@ -76,7 +79,7 @@ module cell2d() {
     if (variant != "left")  translate([mx(36.5), -35.5]) square([41, 32.5]);
 }
 // the PCB's USB-C notch (ergogen-thin): the receptacle fills it, so the walls stay out of it
-module usb2d() translate([usb_x - 4.57, 67.1]) square([9.14, 6]);
+module usb2d() at_usb() translate([-4.57, 0]) square([9.14, 6]);
 module cavity2d() offset(delta = pcb_gap) union() { pcb2d(); cell2d(); usb2d(); }
 // the controller module (10.5 x 15.5 mm, antenna at the back edge)
 module module2d() translate(module_xy) square([11.1, 16.1], center = true);
@@ -114,15 +117,16 @@ module tray() difference() {
     usb_cut();
     usb_notch();
     // side slide switch lever (top side of the PCB)
-    translate([switch_x, 80, pcb_top + 0.75]) cube([6, 20, 2.0], center = true);
+    translate([variant == "right" ? 262 + 14.15 + 7.4 : -14.15 - 7.4, switch_y, pcb_top + 0.75]) cube([20, 6, 2.0], center = true);
     if (variant != "mono") join_features();
 }
 
-// USB-C: the mid-mount receptacle straddles the PCB (pcb_top +/- 1.58 mm), its face at the PCB's back edge.
-// A plug's overmold is taller than the case, so the case gets a full-height 12.5 mm notch in its back edge,
-// down to the receptacle's face, plus a little room around the receptacle itself.
-module usb_cut() translate([usb_x, 72.6, pcb_top]) cube([9.6, 4, 3.4], center = true);
-module usb_notch() translate([usb_x - 6.25, 72.6 + 0.2, -1]) cube([12.5, 10, 20]);
+// USB-C: the mid-mount receptacle straddles the PCB (pcb_top +/- 1.58 mm), its face at the PCB's outer edge,
+// so it can be reached while the keyboard is docked. A plug's overmold is taller than the case, so the case
+// gets a full-height 12.5 mm notch in its outer wall, down to the receptacle's face, plus a little room
+// around the receptacle itself.
+module usb_cut() at_usb() translate([0, 5.5, pcb_top]) cube([9.6, 4, 3.4], center = true);
+module usb_notch() at_usb() translate([-6.25, 5.5 + 0.2, -1]) cube([12.5, 10, 20]);
 
 module join_features() {
     s = variant == "left" ? -1 : 1;

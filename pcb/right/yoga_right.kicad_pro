@@ -428,15 +428,27 @@
       },
       {
         "netclass": "Power",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "USB_DM"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "USB_DP"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "LINK_F"
+      },
+      {
+        "netclass": "Power",
         "pattern": "BAT_P"
       },
       {
         "netclass": "Power",
         "pattern": "LINK_B"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "LINK_F"
       },
       {
         "netclass": "Default",

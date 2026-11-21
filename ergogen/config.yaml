@@ -172,7 +172,7 @@ pcbs:
         params: {from: "{{colrow}}", to: "{{row_net}}"}
       mcu:
         what: promicro
-        adjust: {shift: [113, 52], rotate: -90}
+        adjust: {shift: [113, 43], rotate: -90}
         params:
           P4: R0
           P5: R1
@@ -190,63 +190,75 @@ pcbs:
           P3: SCK
       display:
         what: nice_view
-        adjust: {shift: [113, 49.6]}
+        adjust: {shift: [113, 40.6]}
+      usb_edge:   # wire-lead USB-C socket in the outer wall
+        what: usb_wire_pads
+        adjust: {shift: [-1.5, -16], rotate: 90}
+        params: {designator: J, label: USB-C}
+      usb_nano:   # USB-C plug pigtail into the nice!nano
+        what: usb_wire_pads
+        adjust: {shift: [113, 65], rotate: 0}
+        params: {designator: J, label: nano}
+      chg_dout:   # 5 V out to the link (1N5819 Schottky, DO-41, band to LINK_F)
+        what: tht2
+        adjust: {shift: [121, 9], rotate: 90}
+        params: {designator: D, from: VBUS, to: LINK_F, pitch: 10.16, drill: 1.0, value: "1N5819, DO-41, band to LINK"}
+      chg_din:    # 5 V in from the link, into the nice!nano through its pigtail (band to VBUS)
+        what: tht2
+        adjust: {shift: [118.2, 9], rotate: 90}
+        params: {designator: D, from: LINK_F, to: VBUS, pitch: 10.16, drill: 1.0, value: "1N5819, DO-41, band to 5V"}
       power:
         what: slide_switch_tht
-        adjust: {shift: [93, 67.4], rotate: 0}
+        adjust: {shift: [-8.95, -28], rotate: 90}
         params: {from: BAT_P, to: RAW}
       battery:
         what: battery_pads
-        adjust: {shift: [116, 25.5]}
+        adjust: {shift: [116, 26.5]}
         params: {pos: BAT_P, neg: GND}
       chg_link:
         what: charge_link
-        adjust: {shift: [125.5, 28], rotate: 0}
+        adjust: {shift: [125.5, 26.5], rotate: 0}
         params: {a: LINK_B, b: GND, kind: male, tht: true}
       chg_fuse:
         what: tht2
-        adjust: {shift: [121.0, 21.5], rotate: 90}
-        params: {designator: F, from: BAT_P, to: LINK_F, pitch: 5.08, value: "PTC MF-R010 0.1A hold, radial, bent flat"}
-      chg_res:
-        what: tht2
-        adjust: {shift: [121.0, 9], rotate: 90}
-        params: {designator: R, from: LINK_F, to: LINK_B, pitch: 7.62, value: "10R 0.4W axial DIN0204"}
-      chg_tvs:   # ESD/surge clamp on the exposed charge-link contact (P4KE10A, DO-41, 8.55 V standoff)
+        adjust: {shift: [121.0, 20.5], rotate: 90}
+        params: {designator: F, from: LINK_F, to: LINK_B, pitch: 5.08, value: "PTC MF-R020 0.2A hold, radial, bent flat"}
+      chg_tvs:   # ESD/surge clamp on the exposed charge-link contact (P4KE6.8A, DO-41, 5.8 V standoff)
         what: tht2
         adjust: {shift: [123.8, 8], rotate: 90}
-        params: {designator: D, from: LINK_B, to: GND, pitch: 10.16, drill: 1.0, value: "P4KE10A TVS, DO-41, band to LINK"}
+        params: {designator: D, from: LINK_B, to: GND, pitch: 10.16, drill: 1.0, value: "P4KE6.8A TVS, DO-41, band to LINK"}
       reset:
         what: tht2
-        adjust: {shift: [104, 28], rotate: 90}
+        adjust: {shift: [101.5, 28], rotate: 90}
         params: {designator: SW, from: RST, to: GND, pitch: 2.54, value: "reset pads (short or 2-pin tact)", label: RST}
       # Optional status LEDs instead of the nice!view (fit one or the other): 3 mm R/G/B LEDs on
       # the display pins, resistors on the bottom like the diodes. Driven by zmk-rgbled-widget.
       led_r:
         what: led_3mm
-        adjust: {shift: [108.2, 29.2], rotate: 90}
+        adjust: {shift: [108.2, 19.8], rotate: 90}
         params: {A: LED_R, color: red}
       led_r_res:
         what: tht2
-        adjust: {shift: [108.2, 17], rotate: 90}
+        adjust: {shift: [108.2, 12], rotate: 90}
         params: {designator: R, from: CS, to: LED_R, pitch: 7.62, value: "680R axial DIN0204, on the bottom"}
       led_g:
         what: led_3mm
-        adjust: {shift: [112, 29.2], rotate: 90}
+        adjust: {shift: [112, 19.8], rotate: 90}
         params: {A: LED_G, color: green}
       led_g_res:
         what: tht2
-        adjust: {shift: [112, 17], rotate: 90}
+        adjust: {shift: [112, 12], rotate: 90}
         params: {designator: R, from: MOSI, to: LED_G, pitch: 7.62, value: "150R axial DIN0204, on the bottom"}
       led_b:
         what: led_3mm
-        adjust: {shift: [115.8, 29.2], rotate: 90}
+        adjust: {shift: [115.8, 19.8], rotate: 90}
         params: {A: LED_B, color: blue}
       led_b_res:
         what: tht2
-        adjust: {shift: [115.8, 17], rotate: 90}
+        adjust: {shift: [115.8, 12], rotate: 90}
         params: {designator: R, from: SCK, to: LED_B, pitch: 7.62, value: "150R axial DIN0204, on the bottom"}
       h1: {what: mounting_hole, adjust.shift: [-8, 66]}
-      h2: {what: mounting_hole, adjust.shift: [-8, -28]}
+      h2: {what: mounting_hole, adjust.shift: [4, -28]}
       h3: {what: mounting_hole, adjust.shift: [40, -24]}
       h4: {what: mounting_hole, adjust.shift: [47.5, 69]}
       h5: {what: mounting_hole, adjust.shift: [101.3, 68]}
@@ -274,7 +286,7 @@ pcbs:
         params: {from: "{{colrow}}", to: "{{row_net}}"}
       mcu:
         what: promicro
-        adjust: {shift: [149, 52], rotate: -90}
+        adjust: {shift: [149, 43], rotate: -90}
         params:
           P4: R0
           P5: R1
@@ -292,63 +304,75 @@ pcbs:
           P3: SCK
       display:
         what: nice_view
-        adjust: {shift: [149, 49.6]}
+        adjust: {shift: [149, 40.6]}
+      usb_edge:   # wire-lead USB-C socket in the outer wall
+        what: usb_wire_pads
+        adjust: {shift: [263.5, -16], rotate: 90}
+        params: {designator: J, label: USB-C}
+      usb_nano:   # USB-C plug pigtail into the nice!nano
+        what: usb_wire_pads
+        adjust: {shift: [149, 65], rotate: 0}
+        params: {designator: J, label: nano}
+      chg_dout:   # 5 V out to the link (1N5819 Schottky, DO-41, band to LINK_F)
+        what: tht2
+        adjust: {shift: [141, 9], rotate: 90}
+        params: {designator: D, from: VBUS, to: LINK_F, pitch: 10.16, drill: 1.0, value: "1N5819, DO-41, band to LINK"}
+      chg_din:    # 5 V in from the link, into the nice!nano through its pigtail (band to VBUS)
+        what: tht2
+        adjust: {shift: [143.8, 9], rotate: 90}
+        params: {designator: D, from: LINK_F, to: VBUS, pitch: 10.16, drill: 1.0, value: "1N5819, DO-41, band to 5V"}
       power:
         what: slide_switch_tht
-        adjust: {shift: [169, 67.4], rotate: 0}
+        adjust: {shift: [270.95, -28], rotate: -90}
         params: {from: BAT_P, to: RAW}
       battery:
         what: battery_pads
-        adjust: {shift: [146, 25.5]}
+        adjust: {shift: [146, 26.5]}
         params: {pos: BAT_P, neg: GND}
       chg_link:
         what: charge_link
-        adjust: {shift: [136.5, 28], rotate: 180}
+        adjust: {shift: [136.5, 26.5], rotate: 180}
         params: {a: GND, b: LINK_B, kind: female, tht: true}
       chg_fuse:
         what: tht2
-        adjust: {shift: [141.0, 21.5], rotate: 90}
-        params: {designator: F, from: BAT_P, to: LINK_F, pitch: 5.08, value: "PTC MF-R010 0.1A hold, radial, bent flat"}
-      chg_res:
-        what: tht2
-        adjust: {shift: [141.0, 9], rotate: 90}
-        params: {designator: R, from: LINK_F, to: LINK_B, pitch: 7.62, value: "10R 0.4W axial DIN0204"}
-      chg_tvs:   # ESD/surge clamp on the exposed charge-link contact (P4KE10A, DO-41, 8.55 V standoff)
+        adjust: {shift: [141.0, 20.5], rotate: 90}
+        params: {designator: F, from: LINK_F, to: LINK_B, pitch: 5.08, value: "PTC MF-R020 0.2A hold, radial, bent flat"}
+      chg_tvs:   # ESD/surge clamp on the exposed charge-link contact (P4KE6.8A, DO-41, 5.8 V standoff)
         what: tht2
         adjust: {shift: [138.2, 8], rotate: 90}
-        params: {designator: D, from: LINK_B, to: GND, pitch: 10.16, drill: 1.0, value: "P4KE10A TVS, DO-41, band to LINK"}
+        params: {designator: D, from: LINK_B, to: GND, pitch: 10.16, drill: 1.0, value: "P4KE6.8A TVS, DO-41, band to LINK"}
       reset:
         what: tht2
-        adjust: {shift: [158, 28], rotate: 90}
+        adjust: {shift: [160.5, 28], rotate: 90}
         params: {designator: SW, from: RST, to: GND, pitch: 2.54, value: "reset pads (short or 2-pin tact)", label: RST}
       # Optional status LEDs instead of the nice!view (fit one or the other): 3 mm R/G/B LEDs on
       # the display pins, resistors on the bottom like the diodes. Driven by zmk-rgbled-widget.
       led_r:
         what: led_3mm
-        adjust: {shift: [153.8, 29.2], rotate: 90}
+        adjust: {shift: [153.8, 19.8], rotate: 90}
         params: {A: LED_R, color: red}
       led_r_res:
         what: tht2
-        adjust: {shift: [153.8, 17], rotate: 90}
+        adjust: {shift: [153.8, 12], rotate: 90}
         params: {designator: R, from: CS, to: LED_R, pitch: 7.62, value: "680R axial DIN0204, on the bottom"}
       led_g:
         what: led_3mm
-        adjust: {shift: [150, 29.2], rotate: 90}
+        adjust: {shift: [150, 19.8], rotate: 90}
         params: {A: LED_G, color: green}
       led_g_res:
         what: tht2
-        adjust: {shift: [150, 17], rotate: 90}
+        adjust: {shift: [150, 12], rotate: 90}
         params: {designator: R, from: MOSI, to: LED_G, pitch: 7.62, value: "150R axial DIN0204, on the bottom"}
       led_b:
         what: led_3mm
-        adjust: {shift: [146.2, 29.2], rotate: 90}
+        adjust: {shift: [146.2, 19.8], rotate: 90}
         params: {A: LED_B, color: blue}
       led_b_res:
         what: tht2
-        adjust: {shift: [146.2, 17], rotate: 90}
+        adjust: {shift: [146.2, 12], rotate: 90}
         params: {designator: R, from: SCK, to: LED_B, pitch: 7.62, value: "150R axial DIN0204, on the bottom"}
       h1: {what: mounting_hole, adjust.shift: [270, 66]}
-      h2: {what: mounting_hole, adjust.shift: [270, -28]}
+      h2: {what: mounting_hole, adjust.shift: [258, -28]}
       h3: {what: mounting_hole, adjust.shift: [222, -24]}
       h4: {what: mounting_hole, adjust.shift: [214.5, 69]}
       h5: {what: mounting_hole, adjust.shift: [160.7, 68]}
@@ -381,7 +405,7 @@ pcbs:
         params: {from: "{{colrow}}", to: "{{mono_row}}"}
       mcu:
         what: promicro
-        adjust: {shift: [131, 52], rotate: -90}
+        adjust: {shift: [131, 43], rotate: -90}
         params:
           P4: MR0
           P5: MR1
@@ -403,14 +427,22 @@ pcbs:
           P3: SCK
       display:
         what: nice_view
-        adjust: {shift: [131, 49.6]}
+        adjust: {shift: [131, 40.6]}
+      usb_edge:   # wire-lead USB-C socket in the outer wall
+        what: usb_wire_pads
+        adjust: {shift: [-1.5, -16], rotate: 90}
+        params: {designator: J, label: USB-C}
+      usb_nano:   # USB-C plug pigtail into the nice!nano
+        what: usb_wire_pads
+        adjust: {shift: [131, 65], rotate: 0}
+        params: {designator: J, label: nano}
       power:
         what: slide_switch_tht
-        adjust: {shift: [114, 67.4], rotate: 0}
+        adjust: {shift: [-8.95, -28], rotate: 90}
         params: {from: BAT_P, to: RAW}
       battery:
         what: battery_pads
-        adjust: {shift: [131, 25.5]}
+        adjust: {shift: [131, 26.5]}
         params: {pos: BAT_P, neg: GND}
       reset:
         what: tht2
@@ -420,36 +452,36 @@ pcbs:
       # the display pins, resistors on the bottom like the diodes. Driven by zmk-rgbled-widget.
       led_r:
         what: led_3mm
-        adjust: {shift: [127.2, 29.2], rotate: 90}
+        adjust: {shift: [127.2, 19.8], rotate: 90}
         params: {A: LED_R, color: red}
       led_r_res:
         what: tht2
-        adjust: {shift: [127.2, 17], rotate: 90}
+        adjust: {shift: [127.2, 12], rotate: 90}
         params: {designator: R, from: CS, to: LED_R, pitch: 7.62, value: "680R axial DIN0204, on the bottom"}
       led_g:
         what: led_3mm
-        adjust: {shift: [131, 29.2], rotate: 90}
+        adjust: {shift: [131, 19.8], rotate: 90}
         params: {A: LED_G, color: green}
       led_g_res:
         what: tht2
-        adjust: {shift: [131, 17], rotate: 90}
+        adjust: {shift: [131, 12], rotate: 90}
         params: {designator: R, from: MOSI, to: LED_G, pitch: 7.62, value: "150R axial DIN0204, on the bottom"}
       led_b:
         what: led_3mm
-        adjust: {shift: [134.8, 29.2], rotate: 90}
+        adjust: {shift: [134.8, 19.8], rotate: 90}
         params: {A: LED_B, color: blue}
       led_b_res:
         what: tht2
-        adjust: {shift: [134.8, 17], rotate: 90}
+        adjust: {shift: [134.8, 12], rotate: 90}
         params: {designator: R, from: SCK, to: LED_B, pitch: 7.62, value: "150R axial DIN0204, on the bottom"}
       h1: {what: mounting_hole, adjust.shift: [-8, 66]}
-      h2: {what: mounting_hole, adjust.shift: [-8, -28]}
+      h2: {what: mounting_hole, adjust.shift: [4, -28]}
       h3: {what: mounting_hole, adjust.shift: [40, -24]}
       h4: {what: mounting_hole, adjust.shift: [47.5, 69]}
       h5: {what: mounting_hole, adjust.shift: [101.3, 68]}
       h6: {what: mounting_hole, adjust.shift: [122.5, -30]}
       h7: {what: mounting_hole, adjust.shift: [270, 66]}
-      h8: {what: mounting_hole, adjust.shift: [270, -28]}
+      h8: {what: mounting_hole, adjust.shift: [258, -28]}
       h9: {what: mounting_hole, adjust.shift: [222, -24]}
       h10: {what: mounting_hole, adjust.shift: [214.5, 69]}
       h11: {what: mounting_hole, adjust.shift: [160.7, 68]}

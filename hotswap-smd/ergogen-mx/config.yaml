@@ -173,7 +173,7 @@ pcbs:
         params: {from: "{{colrow}}", to: "{{row_net}}"}
       mcu:
         what: promicro
-        adjust: {shift: [115, 54], rotate: -90}
+        adjust: {shift: [115, 45], rotate: -90}
         params:
           P4: R0
           P5: R1
@@ -191,34 +191,46 @@ pcbs:
           P3: SCK
       display:
         what: nice_view
-        adjust: {shift: [115, 51.6]}
+        adjust: {shift: [115, 42.6]}
+      usb_edge:   # wire-lead USB-C socket in the outer wall
+        what: usb_wire_pads
+        adjust: {shift: [-1.5, -14.5], rotate: 90}
+        params: {designator: J, label: USB-C}
+      usb_nano:   # USB-C plug pigtail into the nice!nano
+        what: usb_wire_pads
+        adjust: {shift: [115, 67], rotate: 0}
+        params: {designator: J, label: nano}
+      chg_dout:   # 5 V out to the link (Schottky, SOD-123, bottom)
+        what: diode_sod123
+        adjust: {shift: [121.15, 16.5], rotate: 90}
+        params: {side: B, from: VBUS, to: LINK_F, value: B5819W}
+      chg_din:    # 5 V in from the link, into the nice!nano through its pigtail
+        what: diode_sod123
+        adjust: {shift: [118.35, 16.5], rotate: 90}
+        params: {side: B, from: LINK_F, to: VBUS, value: B5819W}
       power:
         what: power_switch
-        adjust: {shift: [100, 70.6], rotate: 0}
+        adjust: {shift: [-9.35, -26.4], rotate: 90}
         params: {from: BAT_P, to: RAW}
       battery:
         what: battery_pads
-        adjust: {shift: [115, 27.5]}
+        adjust: {shift: [115, 28.4]}
         params: {pos: BAT_P, neg: GND}
       chg_link:
         what: charge_link
-        adjust: {shift: [125.65, 29.5], rotate: 0}
-        params: {a: LINK_B, b: GND, kind: male}
+        adjust: {shift: [125.65, 27], rotate: 0}
+        params: {a: LINK_B, b: GND, kind: male, tht: true}
       chg_fuse:
         what: smd_1206
-        adjust: {shift: [121.15, 21.5], rotate: 90}
-        params: {designator: F, side: B, from: BAT_P, to: LINK_F, value: "PTC 0.1A hold 1206"}
-      chg_res:
-        what: smd_1206
-        adjust: {shift: [121.15, 16.5], rotate: 90}
-        params: {designator: R, side: B, from: LINK_F, to: LINK_B, value: "10R 1206 0.25W"}
-      chg_tvs:   # ESD/surge clamp on the exposed charge-link contact (P4KE10A, DO-41, 8.55 V standoff)
+        adjust: {shift: [121.15, 21], rotate: 90}
+        params: {designator: F, side: B, from: LINK_F, to: LINK_B, value: "PTC 0.2A hold 1206"}
+      chg_tvs:   # ESD/surge clamp on the exposed charge-link contact (P4KE6.8A, DO-41, 5.8 V standoff)
         what: tht2
         adjust: {shift: [123.95, 9.5], rotate: 90}
-        params: {designator: D, from: LINK_B, to: GND, pitch: 10.16, drill: 1.0, value: "P4KE10A TVS, DO-41, band to LINK"}
+        params: {designator: D, from: LINK_B, to: GND, pitch: 10.16, drill: 1.0, value: "P4KE6.8A TVS, DO-41, band to LINK"}
       reset:
         what: button
-        adjust: {shift: [107, 27], rotate: 90}
+        adjust: {shift: [106, 19], rotate: 90}
         params: {side: F, from: RST, to: GND}
       h1: {what: mounting_hole, adjust.shift: [-11.5, 72]}
       h2: {what: mounting_hole, adjust.shift: [0, -25]}
@@ -248,7 +260,7 @@ pcbs:
         params: {from: "{{colrow}}", to: "{{row_net}}"}
       mcu:
         what: promicro
-        adjust: {shift: [147.3, 54], rotate: -90}
+        adjust: {shift: [147.3, 45], rotate: -90}
         params:
           P4: R0
           P5: R1
@@ -266,34 +278,46 @@ pcbs:
           P3: SCK
       display:
         what: nice_view
-        adjust: {shift: [147.3, 51.6]}
+        adjust: {shift: [147.3, 42.6]}
+      usb_edge:   # wire-lead USB-C socket in the outer wall
+        what: usb_wire_pads
+        adjust: {shift: [263.8, -14.5], rotate: 90}
+        params: {designator: J, label: USB-C}
+      usb_nano:   # USB-C plug pigtail into the nice!nano
+        what: usb_wire_pads
+        adjust: {shift: [147.3, 67], rotate: 0}
+        params: {designator: J, label: nano}
+      chg_dout:   # 5 V out to the link (Schottky, SOD-123, bottom)
+        what: diode_sod123
+        adjust: {shift: [141.15, 16.5], rotate: 90}
+        params: {side: B, from: VBUS, to: LINK_F, value: B5819W}
+      chg_din:    # 5 V in from the link, into the nice!nano through its pigtail
+        what: diode_sod123
+        adjust: {shift: [143.95, 16.5], rotate: 90}
+        params: {side: B, from: LINK_F, to: VBUS, value: B5819W}
       power:
         what: power_switch
-        adjust: {shift: [162.3, 70.6], rotate: 0}
+        adjust: {shift: [271.65, -24.4], rotate: -90}
         params: {from: BAT_P, to: RAW}
       battery:
         what: battery_pads
-        adjust: {shift: [147.3, 27.5]}
+        adjust: {shift: [147.3, 28.4]}
         params: {pos: BAT_P, neg: GND}
       chg_link:
         what: charge_link
-        adjust: {shift: [136.65, 29.5], rotate: 180}
-        params: {a: GND, b: LINK_B, kind: female}
+        adjust: {shift: [136.65, 27], rotate: 180}
+        params: {a: GND, b: LINK_B, kind: female, tht: true}
       chg_fuse:
         what: smd_1206
-        adjust: {shift: [141.15, 21.5], rotate: 90}
-        params: {designator: F, side: B, from: BAT_P, to: LINK_F, value: "PTC 0.1A hold 1206"}
-      chg_res:
-        what: smd_1206
-        adjust: {shift: [141.15, 16.5], rotate: 90}
-        params: {designator: R, side: B, from: LINK_F, to: LINK_B, value: "10R 1206 0.25W"}
-      chg_tvs:   # ESD/surge clamp on the exposed charge-link contact (P4KE10A, DO-41, 8.55 V standoff)
+        adjust: {shift: [141.15, 21], rotate: 90}
+        params: {designator: F, side: B, from: LINK_F, to: LINK_B, value: "PTC 0.2A hold 1206"}
+      chg_tvs:   # ESD/surge clamp on the exposed charge-link contact (P4KE6.8A, DO-41, 5.8 V standoff)
         what: tht2
         adjust: {shift: [138.35, 9.5], rotate: 90}
-        params: {designator: D, from: LINK_B, to: GND, pitch: 10.16, drill: 1.0, value: "P4KE10A TVS, DO-41, band to LINK"}
+        params: {designator: D, from: LINK_B, to: GND, pitch: 10.16, drill: 1.0, value: "P4KE6.8A TVS, DO-41, band to LINK"}
       reset:
         what: button
-        adjust: {shift: [155.3, 27], rotate: 90}
+        adjust: {shift: [156.3, 19], rotate: 90}
         params: {side: F, from: RST, to: GND}
       h1: {what: mounting_hole, adjust.shift: [273.8, 72]}
       h2: {what: mounting_hole, adjust.shift: [262.3, -25]}
@@ -327,7 +351,7 @@ pcbs:
         params: {from: "{{colrow}}", to: "{{mono_row}}"}
       mcu:
         what: promicro
-        adjust: {shift: [131.15, 54], rotate: -90}
+        adjust: {shift: [131.15, 45], rotate: -90}
         params:
           P4: MR0
           P5: MR1
@@ -349,14 +373,22 @@ pcbs:
           P3: SCK
       display:
         what: nice_view
-        adjust: {shift: [131.15, 51.6]}
+        adjust: {shift: [131.15, 42.6]}
+      usb_edge:   # wire-lead USB-C socket in the outer wall
+        what: usb_wire_pads
+        adjust: {shift: [-1.5, -14.5], rotate: 90}
+        params: {designator: J, label: USB-C}
+      usb_nano:   # USB-C plug pigtail into the nice!nano
+        what: usb_wire_pads
+        adjust: {shift: [131.15, 67], rotate: 0}
+        params: {designator: J, label: nano}
       power:
         what: power_switch
-        adjust: {shift: [115, 70.6], rotate: 0}
+        adjust: {shift: [-9.35, -26.4], rotate: 90}
         params: {from: BAT_P, to: RAW}
       battery:
         what: battery_pads
-        adjust: {shift: [131.15, 27.5]}
+        adjust: {shift: [131.15, 28.4]}
         params: {pos: BAT_P, neg: GND}
       reset:
         what: button

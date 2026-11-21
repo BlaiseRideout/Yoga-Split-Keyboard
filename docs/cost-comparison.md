@@ -4,6 +4,10 @@ All prices are in USD for delivery to **Kirkland, WA**, as of November 2026. Whe
 from a vendor page, it says so in *Sources*. Everything else is an estimate. JLCPCB shows the exact
 PCB, assembly, shipping and tariff charges at checkout. Check those before you order.
 
+**Side-edge USB-C (added after these totals):** each build also needs a pack of 4-pin USB-C socket
+breakouts (with 5.1 kΩ CC resistors) and a pack of solder-type USB-C plugs, about **$10** together.
+Add that to the build totals below.
+
 ## The two PCB builds: THT and SMT
 
 Both builds are in the repo and use the same layout, case and firmware.
@@ -13,7 +17,8 @@ Both builds are in the repo and use the same layout, case and firmware.
 | Switches | Soldered to the PCB (5-pin Choc holes) | Kailh hotswap sockets, so switches pull out |
 | Diodes | 1N4148, DO-35 through-hole, one per key, body flat on the bottom | 1N4148W SOD-123, placed by JLC |
 | Power switch, reset | C&K OS102011MA1QN1 right-angle THT slide; reset is 2 THT pads (short with tweezers, or fit a 2-pin tact switch; the keymap's `&bootloader` key covers normal use) | MSK-12C02 and SKQG, placed by JLC |
-| Charge link (split) | THT pogo pair, radial PTC (Bourns MF-R010, bend flat), axial 10 Ω, P4KE10A TVS | SMD pogo, 1206 PTC and 10 Ω, placed by JLC; P4KE10A TVS (THT, hand-fitted) |
+| Charge link (split, 5 V) | THT pogo pair, 2 × 1N5819, radial PTC (Bourns MF-R020, bend flat), P4KE6.8A TVS | 2 × B5819W and a 1206 PTC placed by JLC; THT pogo pair and P4KE6.8A TVS hand-fitted |
+| Side USB-C | 4-pin USB-C socket breakout + solder-type USB-C plug per half, wired to PCB pads | Same |
 | Battery | Leads go through two holes | Leads go on two SMD pads |
 | **SMD parts you solder** | **None** (0 SMD pads on the boards) | **None** (JLC places them all) |
 | THT joints you solder, split | ~220: 54 switches × 2, 54 diodes × 2, plus switch, fuse, resistor, pogo, battery and controller | ~60: controller, nice!view header, battery, pogo |
@@ -61,7 +66,7 @@ controllers, screens, switches and caps.
 | JLC assembly: 2 of each design, setup, extended-part fees, parts | — | ~65 | THT has no assembly at all |
 | US tariff on the JLC order, ~35% DDP, collected at checkout | ~9 | ~32 | Rate per JLC's March 2026 notice |
 | JLC shipping, UPS Express Saver DDP to Kirkland | ~34 | ~34 | Quoted $26.08 for one design; both in one parcel ≈ $34. Global Standard Direct is $10–15 but takes 8–10 days |
-| THT parts: 100 × 1N4148, 2 slide switches, PTC + resistor, 2 TVS | ~8 | — | Digikey/Mouser, domestic |
+| THT parts: 100 × 1N4148, 2 slide switches, 2 PTCs, 4 × 1N5819, 2 TVS | ~8 | — | Digikey/Mouser, domestic |
 | Charge-link pogo pair | 3 | 3 | |
 | Magnets (dock pack + join), dowels, inserts, screws | 20 | 20 | |
 | Magnetic viewing film | 8 | 8 | Optional: blaise can map the magnets with `kbdock-test.sh` instead |
