@@ -33,7 +33,7 @@ thin one 7.8 mm, the stock keyboard's own thickness including its keys.
 |---|---|---|
 | Height to key tops | 12.7 mm | 7.8 mm (= stock keyboard) |
 | Switches | Kailh Choc v1, 3 mm travel, hand-soldered or hotswap | Kailh PG1316S, short laptop-style travel, reflowed by JLC |
-| Keycaps | any Choc caps; 1.5u inner thumb | PG1316S caps (scarce); 1u inner thumb |
+| Keycaps | any Choc caps; 1.5u inner thumb | PG1316S caps (scarce); 1.5U inner thumb |
 | Controller | nice!nano v2 + nice!view or LEDs | nRF52840 module on the PCB, status LEDs |
 | Charging both halves | battery rails linked over the pogo pins | USB 5 V shared over the pogo pins, a charger per cell |
 | Assembly | through-hole, by hand (or SMT hotswap) | everything machine-placed except the through-hole pogo pair (two joints per half); flash a bootloader once over SWD |
@@ -91,7 +91,14 @@ gets it back.
 * **Switches:** PG1316S on every key. They're SMD only, so JLC reflows them with everything else
   (no hand soldering). Land pattern from two open-source footprints that agree with each other
   (`ergogen/footprints/pg1316s.js`). Spacing stays 18 × 17 mm; the caps are about 16 × 16.25 mm.
-* **Inner thumb is 1u here.** Nobody sells 1.5u PG1316S caps that I could find.
+* **Inner thumb is 1.5U, standing vertically** like on the Choc builds, with its switch turned 90°. Kailh
+  makes a 1.5U PG1316S cap (25.5 × 16 mm), sold singly by [Keycapsss](https://keycapsss.com/Kailh-PG1316S-Keycaps/KC10237-1.5U-BK)
+  (in stock when checked), in 2-packs by [holykeebs](https://holykeebs.com/products/kailh-pg1316s-keycaps)
+  and singly by [Modulo](https://modulo.industries/product/pg1316s-keycap/). There's no stabilizer for it,
+  but at 1.5U it doesn't need one. Two vendors say the 1.5U and 2U caps sit **off-centre** on the switch
+  and none publishes the offset, so the top-plate opening is 1 mm wider each side than the cap. Buy one
+  first and check it before the boards are ordered. Kailh also makes 1.25U (20.7 × 16 mm) and 2U (35 × 16 mm):
+  2U doesn't fit, as it would run off the front edge, and 1.25U would fit as a fallback.
 * **Everything on the top side:** diodes (SOD-123, between the columns), side slide switch, 1206
   fuse, an SMD TVS on the charge contact (SMF5.0A, SOD-123FL), and three 0805 status
   LEDs with resistors. The PCB's underside is bare.
@@ -138,7 +145,7 @@ gets it back.
   to give the pogo body 2.2 mm.
 * **Firmware:** `yoga_thin_left`, `yoga_thin_right` and `yoga_thin_mono` from `build.yaml` (the
   3-row shields, the status-LED shield and `yoga_thin_mcu`, on the `nice_nano_v2` board). The
-  physical layout still draws the inner thumb 1.5u, which only affects how keymap editors draw it.
+  physical layout draws the inner thumb 1.5u, matching the board.
 
 ## Caveats to check before ordering
 
