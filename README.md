@@ -4,7 +4,9 @@ A ZMK-powered, low-profile, wireless columnar keyboard that drops onto the lower
 **Lenovo Yoga Book 9i Gen 9 (13IMU9)** in place of the bundled keyboard. It has the same
 295.3 × 113 mm footprint and magnet pockets for docking.
 
-![split case render, 3-row default](docs/img/case_3row.png)
+![The assembled 3-row split docked on the Yoga Book 9i](docs/img/render_docked.png)
+
+More renders of the assembled board, including the thin build, are in [docs/renders.md](docs/renders.md).
 
 * **Layout (default):** 3 × 6 columnar keys plus 3 thumb keys per side (42 keys, Corne-style), with
   each half's key block angled 10° inward. Kailh Choc v1 at 18 × 17 mm spacing. Files:
@@ -48,7 +50,7 @@ A ZMK-powered, low-profile, wireless columnar keyboard that drops onto the lower
 | `case/stl*/frame_*_leds.stl` | Top frames with three status-LED holes instead of the nice!view window (`-D 'display="leds"'`) |
 | `config/`, `build.yaml` | ZMK user config: shields `yoga_split_left/right` and `yoga_mono`, plus blaise's Cannonkeys Link keymap ported to 54 keys (home row mods, NUM/NAV/FUN/MOUSE/BOARD layers; `tools/port_link_keymap.py`) and build matrix. Builds against the same `caps-word-v0.3` ZMK fork as the Link. `.github/workflows/build-zmk.yml` builds the firmware on push |
 | `docs/` | [Design notes and assumptions](docs/design.md), [cost comparison](docs/cost-comparison.md), [PCB review](docs/pcb-review.md), renders |
-| `tools/` | Helper scripts: board prep / DSN export, ZMK generation from ergogen points, fab CSVs |
+| `tools/` | Helper scripts: board prep / DSN export, ZMK generation from ergogen points, fab CSVs. `tools/render/` makes the [photoreal renders](docs/renders.md) with Blender |
 
 ## Status
 
