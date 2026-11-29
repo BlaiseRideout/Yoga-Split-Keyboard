@@ -2,7 +2,8 @@
 
 A ZMK-powered, low-profile, wireless columnar keyboard that drops onto the lower screen of a
 **Lenovo Yoga Book 9i Gen 9 (13IMU9)** in place of the bundled keyboard. It has the same
-295.3 × 113 mm footprint and magnet pockets for docking.
+295.3 × 113 mm footprint and magnet pockets for docking. The Gen 8 (13IRU8) has the same keyboard
+outline, and the 14" Gen 10 needs a bigger case ([compatible models](#compatible-models)).
 
 ![split case render](docs/img/case_split.png)
 
@@ -26,6 +27,54 @@ A ZMK-powered, low-profile, wireless columnar keyboard that drops onto the lower
   hotswap with JLC assembly (`hotswap-smd/`). Both are fully diode-per-key for n-key rollover.
 * **Cost:** see [docs/cost-comparison.md](docs/cost-comparison.md). A first split build is about
   $319 (through-hole) or $400 (hotswap), delivered to the US including tariffs. The leanest split is about $233.
+
+## Compatible models
+
+The keyboard is sized to the stock **Yoga Book 9 Bluetooth KB** and docks with magnets, so it fits a
+laptop whose stock keyboard has the same outline and the same magnet positions.
+
+| Model | Verdict | Evidence |
+|---|---|---|
+| **Yoga Book 9i Gen 9, 13" (13IMU9, type 83FF)** | **Compatible** (design target) | Stock KB 295.3 × 113 × 7.8 mm ([user guide](https://download.lenovo.com/pccbbs/pubs/yogabook_9_13imu9/user_guide/en/index.html)); laptop 299.1 × 203.9 × 15.95 mm ([PSREF](https://psref.lenovo.com/syspool/Sys/PDF/Yoga/Yoga_Book_9_13IMU9/Yoga_Book_9_13IMU9_Spec.PDF)) |
+| **Yoga Book 9i Gen 8, 13" (13IRU8, type 82YQ)** | **Very likely compatible.** Same outline; magnet positions not yet checked on a Gen 8 | Stock KB is also 295.3 × 113 × 7.8 mm, 850 mAh, Bluetooth 5.2 (13IRU8 user guide, *Specifications*). Laptop body is the same 299.1 × 203.9 × 15.95 mm ([PSREF](https://psref.lenovo.com/syspool/Sys/PDF/Yoga/Yoga_Book_9_13IRU8/Yoga_Book_9_13IRU8_Spec.pdf)), with the same 13.3" 2.8K lower panel |
+| **Yoga Book 9i Gen 10, 14" (14IAH10, type 83KJ)** | **Not a drop-in.** The same PCBs work in a bigger case (see below) | Stock KB is the *Yoga Book 9 14 Bluetooth KB*, **309.7 × 117.2 × 7.8 mm**, 1200 mAh, backlit ([user guide](https://download.lenovo.com/pccbbs/pubs/yoga_book_9_14_iah10/user_guide/en/index.html)); laptop 315.09 × 209.5 × 15.5 mm ([PSREF](https://psref.lenovo.com/syspool/Sys/PDF/Yoga/Yoga_Book_9_14IAH10/Yoga_Book_9_14IAH10_Spec.PDF)) |
+
+There is no 13" Gen 10: Lenovo's Gen 10 Yoga Book 9i is 14" only. The Gen 9 stayed on sale alongside it.
+
+**Gen 8 vs Gen 9 part numbers.** The stock keyboards are *not* the same FRU. The Gen 8 keyboard
+is model 8253B, FRUs 5CB1L69921–5CB1L72127 depending on language (US: 5CB1L72119), listed for the
+82YQ only ([ASK database](https://sharktastica.co.uk/keyboard-directory/NY1ejkzY)). The Gen 9 US
+keyboard is 5CB1N97012, listed for the 83FF only ([parts listing](https://notebookparts.com/products/new-genuine-external-keyboard-for-lenovo-yoga-book-9-5cb1n97012)).
+The obvious difference is the Gen 9's Copilot key. Both have the same name and the same published
+dimensions, battery and Bluetooth spec, and the chassis is unchanged, so the magnets are probably in
+the same places. No shared part number confirms it, though, so treat the Gen 8 as "very likely"
+until someone maps a Gen 8 keyboard's magnets (viewing film or `kbdock-test.sh`, see
+[docking](docs/design.md#docking)) and they match the Gen 9's.
+
+### Using the 14" Gen 10 with the same PCBs
+
+Yes, this works. The 14" bay is **14.4 mm wider and 4.2 mm deeper** (309.7 × 117.2 against
+295.3 × 113 mm). The 13" PCBs and key layout can stay exactly as they are, inside a case grown to the
+14" outline:
+
+* **PCBs and firmware:** unchanged. Use the same Gerbers and ZMK shields.
+* **Case:** only the outer envelope changes. The case cavity is cut from the PCB outline
+  (`case/outlines/pcb_*.dxf`), and the walls are "envelope minus cavity". So the walls grow by about
+  7.2 mm at each outer end and 2.1 mm front and back, with the keys still centred. Don't just change
+  `board_w`/`board_h` in `ergogen/config.yaml`, because the PCB outline is derived from them and the
+  boards would grow too. Instead, export a 309.7 × 117.2 mm (R6) `envelope*.dxf` with the split
+  still at the centre, and keep the existing `pcb_*.dxf`. The wider end walls can be hollowed or
+  pocketed to save material.
+* **Docking magnets:** these must be **re-mapped on a Gen 10 keyboard**. The bay is bigger, the
+  keyboard docks in two positions (near the hinge and at the front edge), and the 14" panel is
+  taller, so the 13" magnet pockets won't line up. The detection is the same on both laptops
+  (embedded-controller field `BKBD` over WMI, no Bluetooth identity check), so once the magnets
+  match the stock field, the Gen 10 should treat it as its own keyboard.
+* **Spacer or adapter frame around a 13" case:** possible as a test, such as a 7.2 mm printed
+  collar that clips around the 13" case, but the docking magnets still have to sit at the Gen 10
+  positions. That means pockets in the collar *and* in the case floor, which is more work than
+  printing a 14" case. A one-piece 14" case is the better build.
+* **Folio pocket:** the 14" stock keyboard is also 7.8 mm thick, so the same thickness limits apply.
 
 ## Repository layout
 
