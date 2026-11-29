@@ -7,7 +7,7 @@ button and the charge-link fuse and resistor. The nice!nano, nice!view, battery,
 switches are hand-fitted.
 LCSC numbers marked '?' were not verified against the LCSC catalogue: check them before ordering. The thin build's
 numbers were checked against JLC's parts search on 2026-11-29 (see docs/thin-verification.md)."""
-import sys, csv, collections, pcbnew
+import sys, csv, math, collections, pcbnew
 
 src, prefix = sys.argv[1:3]
 b = pcbnew.LoadBoard(src)
@@ -44,6 +44,25 @@ PARTS = {  # footprint name -> (comment, footprint label, LCSC)
     'SMD_0805:20pF': ('20pF 0805 C0G capacitor', '0805', 'C1798'),
 }
 
+# JLC places each part with its own (EasyEDA/LCSC) footprint, whose zero rotation and origin can differ from
+# ours. Found by fitting our pads to the LCSC footprint's pads (tools/check_jlc_placement.py, 2026-11-29),
+# checking polarity from the LCSC symbol (diodes: pad 1 = cathode on both; LEDs: ours has the cathode on pad 2,
+# LCSC's red C84256 on pad 1, green C2297 and blue C84259 on pad 2).
+# key -> (degrees to subtract from our rotation, origin offset x, y in our footprint's frame, mm, KiCad y down)
+JLC = {
+    'Raytac_MDBT50Q': (0, 0.0, 1.70),      # LCSC origin is the pad-field centre, ours the module body centre
+    'USB_C_C168688': (180, 0.0, -1.905),   # LCSC origin between the signal pads and the rear shell slots
+    'SW_MSK12C02': (180, 0.0, 0.035),
+    'SOT-23:TP4054': (90, 0.0, 0.0),       # LCSC's SOT-23-5/6 have their pins along x, ours along y
+    'SOT-23:USBLC6-2SC6': (90, 0.0, 0.0),
+    'SOT-23-3:AO3401A': (180, 0.0, 0.0),
+    'Crystal_3215': (180, 0.0, 0.0),       # unpolarised; kept for the preview
+    'SMD_0805_LED:red': (180, 0.0, 0.0),
+    'SMD_0805_LED:green': (180, 0.0, 0.0),
+    'SMD_0805_LED:blue': (180, 0.0, 0.0),
+    # checked, no change: D_SOD-123 (1N4148W, B5819W, SMF5.0A), SMD_0805, SMD_1206, PG1316S
+}
+
 rows, groups = [], collections.defaultdict(list)
 for fp in b.GetFootprints():
     name = str(fp.GetFPID().GetLibItemName())
@@ -65,8 +84,16 @@ for fp in b.GetFootprints():
         ref = ref.replace('S', 'HS', 1)  # the socket is the assembled part, the switch is hand-fitted
     pos = fp.GetPosition()
     side = 'bottom' if name == 'PG1350' or fp.IsFlipped() or fp.GetLayer() == pcbnew.B_Cu else 'top'
-    rows.append([ref, f'{pcbnew.ToMM(pos.x):.3f}mm', f'{-pcbnew.ToMM(pos.y):.3f}mm', side,
-                 f'{fp.GetOrientationDegrees():.1f}'])
+    rot = fp.GetOrientationDegrees()
+    x, y = pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)
+    if side == 'top' and (key in JLC or name in JLC):
+        d, ox, oy = JLC.get(key) or JLC[name]
+        a = math.radians(rot)   # KiCad: positive = counter-clockwise on screen, y down
+        x += ox * math.cos(a) + oy * math.sin(a)
+        y += -ox * math.sin(a) + oy * math.cos(a)
+        rot -= d
+    rot %= 360
+    rows.append([ref, f'{x:.3f}mm', f'{-y:.3f}mm', side, f'{rot:.1f}'])
     groups[part].append(ref)
 
 with open(prefix + '-cpl.csv', 'w', newline='') as f:

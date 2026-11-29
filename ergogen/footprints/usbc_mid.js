@@ -26,9 +26,9 @@ module.exports = {
     (pad B6 smd rect (at -0.755 0.475 ${0 + p.r}) (size 0.28 0.65) (layers F.Cu F.Paste F.Mask) ${p.B6})
     (pad B7 smd rect (at 0.745 0.475 ${0 + p.r}) (size 0.28 0.65) (layers F.Cu F.Paste F.Mask) ${p.B7})
     (pad B8 smd rect (at 1.753 0.475 ${0 + p.r}) (size 0.28 0.65) (layers F.Cu F.Paste F.Mask) ${p.B8})
-    (pad S1 thru_hole oval (at -5.5803 -0.5 ${0 + p.r}) (size 1 1.8) (drill oval 0.6 1.4) (layers *.Cu *.Mask F.Paste) ${p.S1})
-    (pad S1 thru_hole oval (at -5.5803 -4.3 ${0 + p.r}) (size 1 2.2) (drill oval 0.6 1.8) (layers *.Cu *.Mask F.Paste) ${p.S1})
-    (pad S1 thru_hole oval (at 5.5703 -4.3 ${0 + p.r}) (size 1 2.2) (drill oval 0.6 1.8) (layers *.Cu *.Mask F.Paste) ${p.S1})
-    (pad S1 thru_hole oval (at 5.5706 -0.5 ${0 + p.r}) (size 1 1.8) (drill oval 0.6 1.4) (layers *.Cu *.Mask F.Paste) ${p.S1})
+    (pad S1 thru_hole oval (at -5.5803 -0.4075 ${0 + p.r}) (size 1 2) (drill oval 0.65 1.6) (layers *.Cu *.Mask F.Paste) ${p.S1})
+    (pad S1 thru_hole oval (at -5.5803 -4.3 ${0 + p.r}) (size 1 2.2) (drill oval 0.65 1.8) (layers *.Cu *.Mask F.Paste) ${p.S1})
+    (pad S1 thru_hole oval (at 5.5703 -4.3 ${0 + p.r}) (size 1 2.2) (drill oval 0.65 1.8) (layers *.Cu *.Mask F.Paste) ${p.S1})
+    (pad S1 thru_hole oval (at 5.5706 -0.4075 ${0 + p.r}) (size 1 2) (drill oval 0.65 1.6) (layers *.Cu *.Mask F.Paste) ${p.S1})
   )`
 }

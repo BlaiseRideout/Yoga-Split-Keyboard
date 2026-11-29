@@ -19,7 +19,9 @@ Two things need a decision before ordering, both about parts rather than the des
    expected; they need consignment.
 
 Fixed in this change: the gate pull-down is now 10 kΩ (was 100 kΩ), the antenna keep-out is wider and
-matches Raytac's 3.8 mm, and every LCSC number in the thin BOM is filled in and checked.
+matches Raytac's 3.8 mm, and every LCSC number in the thin BOM is filled in and checked. The JLC placement file
+now has corrected rotations and origins for 10 parts (it would have reversed the LEDs and misplaced the
+module and USB-C), and the USB-C shell slots match the maker's drawing.
 
 ## What was checked
 
@@ -69,7 +71,7 @@ and `yoga_thin_mono` all build. From the generated devicetree and config:
 | Part | Checked | Result |
 |---|---|---|
 | MDBT50Q-1MV2 | KiCad `RF_Module:Raytac_MDBT50Q` land pattern; every used pad against the KiCad symbol's pin names | OK |
-| USB-C C168688 | pad order against the 16-pin USB-C standard (A1/B12, A4/B9 … B4/A9, A12/B1), from the nRFMicro footprint | OK |
+| USB-C C168688 | pad order against the 16-pin USB-C standard (A1/B12, A4/B9 … B4/A9, A12/B1), from the nRFMicro footprint. The shell slots didn't match the maker's drawing (3.8 instead of 4.00 mm apart, 0.6 instead of 0.65 mm wide), so the front slots are now longer and both are 0.65 mm wide | fixed |
 | TP4054 (SOT-23-5) | 1 CHRG, 2 GND, 3 BAT, 4 VCC, 5 PROG | OK |
 | USBLC6-2SC6 | 1/6 D+, 3/4 D−, 2 GND, 5 VBUS | OK |
 | AO3401A | 1 gate = VBUS, 2 source = RAW, 3 drain = switched cell | OK |
@@ -77,6 +79,36 @@ and `yoga_thin_mono` all build. From the generated devicetree and config:
 | MSK-12C02 slide switch | SHOU HAN land drawing: terminals at −2.25 / −0.75 / +2.25 mm, pegs Ø0.75 into 0.9 mm holes, body 1.4 mm high (under the 1.5 mm limit). Rated 50 mA, above the board's draw | OK |
 | PTC MF-NSMF020-2 | 1206, 0.85 mm max thickness | OK |
 | PG1316S | two open-source footprints agree (see `pg1316s.js`); no maker's drawing could be fetched | not re-checked |
+
+### JLC placement (rotations and origins)
+
+JLC places each part using its own LCSC (EasyEDA) footprint, whose zero rotation and origin don't always match
+ours. For every placed part, I downloaded that footprint and fitted our pads to it by pad number. For
+polarized parts I checked the polarity on the LCSC symbol: diodes have the cathode on pad 1 on both sides, and
+LEDs vary (red C84256 has its cathode on pad 1, green and blue on pad 2, ours on pad 2). The corrections now
+live in `tools/gen_fab.py` (`JLC`):
+
+| Part | Rotation correction | Origin |
+|---|---|---|
+| MDBT50Q-1MV2 | none | **moved 1.70 mm** (LCSC's origin is the centre of the pads, ours the centre of the module) |
+| USB-C C168688 | 180° | **moved 1.9 mm** toward the board edge |
+| MSK-12C02 slide switch | 180° | — |
+| TP4054, USBLC6-2SC6 (SOT-23-5/6) | 90° (LCSC's pins run along x, ours along y) | — |
+| AO3401A (SOT-23) | 180° | — |
+| LEDs (red, green, blue) | 180° (so the cathode lands on our cathode pad) | — |
+| 32.768 kHz crystal | 180° (unpolarized) | — |
+| SOD-123 diodes, 0805, 1206, PG1316S | none | — |
+
+Without these, the module would have been placed 1.7 mm off and the USB-C 1.9 mm off and turned round. The
+TP4054, USBLC6, AO3401A and switch would have been rotated wrongly, and all three LEDs would have been reversed.
+
+`tools/check_jlc_placement.py` then simulates JLC's placement from the CPL: it puts each LCSC footprint where
+the CPL says and measures how far its pads land from ours. All parts on all three boards land within
+0.34 mm. The largest offset is the PG1316S contacts, where LCSC's land pattern differs slightly from ours. The
+old CPL fails this check by 1.7 to 5.7 mm on ten parts. LCSC's MSK-12C02 footprint has its mounting tabs
+0.5 mm off the maker's drawing (ours follows the drawing), so only its terminals are compared.
+
+The same correction regenerated the SMT build's CPLs (`hotswap-smd/`). Their slide switch also needed the 180°.
 
 ### Power path (SPICE, `sim/thin_power_path.cir`)
 
@@ -140,10 +172,8 @@ and 30 mm wide**: only ground pour and a few stitching vias were in the way, and
 2. **Mounting hole H5 is about 6 mm from the antenna keep-out** (brass heat-set insert plus steel screw). Metal
    that close can detune a chip antenna a little. Moving it 5 to 10 mm further from the module would mean
    changing the case too. I'd leave it for the first build and check the range.
-3. **Placement rotations.** JLC's part models don't always use KiCad's zero rotation. SOT-23 parts in
-   particular usually need a 180° correction. Check every part in JLC's placement preview, especially the
-   module (pin 1 marker), the TP4054, the USBLC6 and the AO3401A. Their DFM engineers check too, but the
-   preview is where you can catch it.
+3. **Placement rotations: now checked and corrected** (see *JLC placement* above). JLC's preview is
+   still worth a glance when you order, but the CPL no longer relies on their engineers catching anything.
 4. **The SWD header's VDD pin** is the regulator's output, not an input. Power the board from its cell or
    USB while flashing, and use the probe's VDD only as a voltage reference. Don't drive 3.3 V into it.
 5. **No battery protection on the board.** Buy 403040 cells that have their own protection board (most do),
@@ -161,6 +191,7 @@ and 30 mm wide**: only ground pour and a few stitching vias were in the way, and
 
     python3 tools/verify_thin.py                  # KiCad 7's python (pcbnew), plus kicad-symbols
     python3 tools/check_matrix.py pcb-thin/*/yoga_thin_*.kicad_pcb
+    python3 tools/check_jlc_placement.py pcb-thin/left/yoga_thin_left.kicad_pcb pcb-thin/fab/yoga_thin_left   # needs easyeda.com
     ngspice -b sim/thin_power_path.cir
     ngspice -b sim/thin_charge_link.cir
 
