@@ -164,7 +164,7 @@ def controller(side, Y, mcu_nets):
          '      # power path as on the nRFMicro: USB feeds RAW through the Schottky and turns the P-MOSFET off;',
          '      # without USB the MOSFET connects the (switched) cell to RAW. RAW is the nRF52840\'s VDDH.',
          fp('q_pp', 'sot23_3', mx + 3.7, 50.5, 0, '{designator: Q, value: "AO3401A", P1: VBUS, P2: RAW, P3: SW_OUT}'),
-         fp('r_gate', 'smd_0805', mx - 3.7, 50.5, 90, r('R', 'VBUS', 'GND', '100k 0805')),
+         fp('r_gate', 'smd_0805', mx - 3.7, 50.5, 90, r('R', 'VBUS', 'GND', '10k 0805')),   # 10k, not 100k: VBUS decays in ~10 ms after unplugging, so the cell takes over fast (sim/thin_power_path.cir)
          fp('d_pp', 'diode_sod123', mx, 48, 0, '{designator: D, side: F, from: VBUS, to: RAW, value: "B5819W"}'),
          fp('c_vdd', 'smd_0805', Y(107.9), 54.5, 90, r('C', 'VDD', 'GND', '4.7uF 0805')),
          fp('c_vddh', 'smd_0805', Y(110.4), 54.5, 90, r('C', 'RAW', 'GND', '4.7uF 0805')),

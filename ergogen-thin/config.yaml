@@ -283,7 +283,7 @@ pcbs:
       r_gate:
         what: smd_0805
         adjust: {shift: [115.2, 50.5], rotate: 90}
-        params: {designator: R, from: VBUS, to: GND, value: "100k 0805"}
+        params: {designator: R, from: VBUS, to: GND, value: "10k 0805"}
       d_pp:
         what: diode_sod123
         adjust: {shift: [118.9, 48], rotate: 0}
@@ -443,7 +443,7 @@ pcbs:
       r_gate:
         what: smd_0805
         adjust: {shift: [139.4, 50.5], rotate: 90}
-        params: {designator: R, from: VBUS, to: GND, value: "100k 0805"}
+        params: {designator: R, from: VBUS, to: GND, value: "10k 0805"}
       d_pp:
         what: diode_sod123
         adjust: {shift: [143.1, 48], rotate: 0}
@@ -590,7 +590,7 @@ pcbs:
       r_gate:
         what: smd_0805
         adjust: {shift: [133.2, 50.5], rotate: 90}
-        params: {designator: R, from: VBUS, to: GND, value: "100k 0805"}
+        params: {designator: R, from: VBUS, to: GND, value: "10k 0805"}
       d_pp:
         what: diode_sod123
         adjust: {shift: [136.9, 48], rotate: 0}

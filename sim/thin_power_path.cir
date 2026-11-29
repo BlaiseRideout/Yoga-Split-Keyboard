@@ -1,0 +1,41 @@
+* Thin build power path: USB plug/unplug with the cell connected (nRFMicro-style P-MOSFET path)
+.model DSCH D(IS=31.7u RS=0.051 N=1.373 CJO=110p M=0.35 VJ=0.3905 BV=40 IBV=1m)
+* AO3401A approx: Vth -0.9 V, Rds(on) ~60 mOhm at Vgs -4.5 V, body diode
+.model PAO pmos(level=1 vto=-0.9 kp=20 lambda=0.01)
+.model DBODY D(IS=1e-12 N=1.0 RS=0.02)
+.param vb=3.3 rg=100k
+* USB source: 5 V through cable 0.3 ohm, plugged 5-200 ms then unplugged (switch opens)
+Vusb src 0 5
+Sw src vbus ctl 0 SWM
+.model SWM sw(vt=0.5 vh=0.1 ron=0.3 roff=1e9)
+Vctl ctl 0 PWL(0 0 5m 0 5.001m 1 200m 1 200.001m 0)
+Cvbus vbus 0 4.7u
+Rgate vbus 0 {rg}
+* nRF52840 VBUS pin + USBLC6 leakage
+Rvbuspin vbus 0 200k
+Dpp vbus raw DSCH
+* P-FET: drain = SW_OUT (cell via switch), gate = VBUS, source = RAW
+M1 swout vbus raw raw PAO
+Db swout raw DBODY
+Vcell cell 0 {vb}
+Rcell cell swout 0.15
+Cvddh raw 0 4.7u
+* load: 6 mA average with 20 mA radio bursts (DC/DC on), modelled at VDDH
+Iload raw 0 PULSE(6m 20m 0 10u 10u 300u 7.5m)
+.tran 10u 700m uic
+.control
+foreach r 100k 10k
+foreach v 4.2 3.7 3.3 3.0
+  alterparam vb=$v
+  alterparam rg=$r
+  reset
+  run
+  meas tran rawmin MIN v(raw) from=6m to=700m
+  meas tran rawusb AVG v(raw) from=100m to=190m
+  let lim = $v - 0.25
+  meas tran tlow WHEN v(raw)=lim RISE=LAST from=200m
+  echo "Rgate $r cell $v V: RAW on USB $&rawusb V, RAW min after unplug $&rawmin V, back within 0.25 V of cell at t=$&tlow s (unplug at 0.2 s)"
+end
+end
+.endc
+.end

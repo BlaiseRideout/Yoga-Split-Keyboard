@@ -76,6 +76,13 @@ for p in usb:   # the signal pads run right up to the notch; pull their back end
     if p['kind'] == 'smd' and abs(p['y'] - 0.4) < 1e-6 and abs(p['h'] - 0.8) < 1e-6:
         p['y'], p['h'] = 0.475, 0.65
         if abs(p['w'] - 0.3) < 1e-6: p['w'] = 0.28
+for p in usb:   # shell slots: the maker's drawing has them 4.00 mm apart, 0.65 mm wide, the front one 0.79 mm behind the
+    # signal pads; the nRFMicro footprint has 3.8 mm and 0.6 mm. Widen both and stretch the front slot so it covers both
+    if p['kind'] == 'thru_hole':
+        if abs(p['y'] + 0.5) < 1e-6:
+            p['y'], p['h'], p['drill'] = -0.4075, 2.0, '(drill oval 0.65 1.6) '
+        else:
+            p['drill'] = '(drill oval 0.65 1.8) '
 write('usbc_mid.js',
       '// 16-pin mid-mount USB-C receptacle, LCSC C168688 (918-418K2024S40000), from joric/nrfmicro (public domain).\n'
       '// The board needs a 9.14 x 5.5 mm notch at -y (local), open to the board edge; it sits 1.58 mm above and below\n'
