@@ -64,10 +64,10 @@ The nice!nano's parts go straight onto the PCB, and JLC places them with everyth
 | Raytac MDBT50Q-1MV2 | nRF52840 module with chip antenna, 10.5 × 15.5 × 2.05 mm. Its antenna end sits at the back edge, with no copper under or beside it | C5118826 |
 | 16-pin mid-mount USB-C | Sits in a 9.1 × 5.5 mm notch in the PCB's outer side edge (footprint from the nRFMicro), with its ESD clamp and CC resistors beside it | C168688 |
 | TP4054 | Li-ion charger, 100 mA (10 kΩ on PROG), as on the nRFMicro | C32574 |
-| AO3401A + B5819W | Power path: with USB plugged in, the board runs from USB through the Schottky and the P-MOSFET disconnects the cell; without USB the cell (through the slide switch) feeds the nRF52840's VDDH. Same as the nRFMicro | ? |
+| AO3401A + B5819W | Power path: with USB plugged in, the board runs from USB through the Schottky and the P-MOSFET disconnects the cell; without USB the cell (through the slide switch) feeds the nRF52840's VDDH. Same as the nRFMicro | C15127, C8598 |
 | USBLC6-2SC6 | ESD clamp on D+, D− and VBUS | C7519 |
 | 32.768 kHz crystal + 2 × 20 pF | Low-frequency clock, which the nice!nano firmware expects | C32346 |
-| 0805 capacitors and resistors | 4.7 µF on VBUS, VDDH, VDD and the cell; 5.1 kΩ on CC1/CC2; 100 kΩ gate pull-down | basic parts |
+| 0805 capacitors and resistors | 4.7 µF on VBUS, VDDH, VDD and the cell; 5.1 kΩ on CC1/CC2; 10 kΩ gate pull-down (so the cell takes over within about 10 ms of unplugging) | basic parts |
 | SWD header | 1 × 4, 2.54 mm through-holes (VDD, SWDIO, SWDCLK, GND, pin 1 square), nothing fitted. The holes are staggered so a plain pin header pressed in from the top holds without solder | none |
 
 It's wired like a nice!nano v2 (VDDH from the battery, the internal DC/DC on,
@@ -164,7 +164,7 @@ gets it back.
    range from the back edge, with the laptop's screen under it; the mid-mount USB-C on a 0.8 mm board
    (the nRFMicro used 1.6 mm); and the part rotations in JLC's placement preview.
 6. **JLC assembly type.** The MDBT50Q-1MV2 is a "Standard" PCBA part only, so the order can't use
-   the cheaper Economic assembly. LCSC numbers marked `?` in the BOM still need picking.
+   the cheaper Economic assembly. Every BOM line now has a checked LCSC number, but on 2026-11-29 JLC had **no MDBT50Q-1MV2 in stock**: use JLC's global sourcing or consign the modules. See [thin-verification.md](thin-verification.md).
 
 ## Cost
 
@@ -177,6 +177,9 @@ minimum of two boards per design, the extended-part fees and Standard assembly. 
 probe for the first flash.
 
 ## PCB check
+
+The full pre-fab verification (netlist against the firmware, firmware build, SPICE of the power path and
+charge link, footprints against datasheets, stock) is in [thin-verification.md](thin-verification.md).
 
 Same checks as the [PCB review](pcb-review.md): ground pours on both layers, stitching vias, the
 antenna keep-out, 0 DRC errors and 0 unconnected pads on left, right and mono, one diode per key.

@@ -43,7 +43,9 @@ for fp in list(b.GetFootprints()):
     if str(fp.GetFPID().GetLibItemName()) != 'Raytac_MDBT50Q':
         continue
     has_module = True
-    for (x0, y0, x1, y1), lyr in (((-6.2, -7.75, 6.2, -4.2), (pcbnew.F_Cu, pcbnew.B_Cu)),
+    # antenna end: no copper on either layer, 3.8 mm deep (Raytac datasheet 2.3) and 15 mm either side of the centre
+    # ("as wide as you can"); tools/widen_keepout.py applies the same to routed boards
+    for (x0, y0, x1, y1), lyr in (((-15, -7.75, 15, -3.95), (pcbnew.F_Cu, pcbnew.B_Cu)),
                                   ((-2.3, -3.95, -0.7, -2.75), (pcbnew.F_Cu,))):
         z = pcbnew.ZONE(b); o = z.Outline(); o.NewOutline()
         for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):

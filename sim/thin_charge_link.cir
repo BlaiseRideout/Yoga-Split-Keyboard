@@ -1,0 +1,31 @@
+* Charge link: USB on the left half only; each TP4054 modelled as 100 mA CC sink into a 4.2 V cell through ~1 ohm
+.model DSCH D(IS=31.7u RS=0.051 N=1.373 CJO=110p M=0.35 VJ=0.3905 BV=40 IBV=1m)
+.param vusb=5.0 rptc=0.6
+* MF-NSMF020-2: 0.6 ohm min, 2.6 ohm max one hour after a trip
+Vusb usb 0 {vusb}
+Rcable usb vbusl 0.2
+* left board load via Dpp (~10 mA)
+Dppl vbusl rawl DSCH
+Iboard rawl 0 10m
+Dchgl vbusl chgl DSCH
+* left charger: 100 mA
+Ichgl chgl 0 100m
+* link: PTC left + pogo contact x2 (supply and GND return) + PTC right
+Rptcl chgl lnk {rptc}
+Rpogo lnk lnkr 0.1
+Rgnd lnkr lnkr2 0.1
+Rptcr lnkr2 chgr {rptc}
+Ichgr chgr 0 100m
+.control
+foreach v 5.25 5.0 4.75 4.5
+foreach r 0.6 1.0 2.6
+ alterparam vusb=$v
+ alterparam rptc=$r
+ reset
+ op
+ echo "VBUS $v PTC $r"
+ print v(chgl) v(chgr)
+end
+end
+.endc
+.end
