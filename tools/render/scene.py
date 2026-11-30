@@ -285,17 +285,31 @@ def battery(parent):
     pc = box('prot_pcb', 12.0, 3.6, 0.8, M['wire_g'], 0.2); pc.location = (0, 16.2, 1.2); link(pc, g)
     return g
 
+def usbc_receptacle(parent, name='usbc'):
+    """USB-C receptacle along local +z, mouth at z=L: 0.3 mm steel shell with a rolled rim, dark cavity and tongue."""
+    g = group(name, parent); L = 7.35; T = 0.3
+    bm = bmesh.new()
+    def ring(w, h, r, z): return [bm.verts.new((x, y, z)) for x, y in rrect(w, h, r, 10)]
+    o0, o1 = ring(3.26, 8.94, 1.6, 0), ring(3.26, 8.94, 1.6, L)
+    i1, i0 = ring(3.26 - 2 * T, 8.94 - 2 * T, 1.6 - T, L - 0.05), ring(3.26 - 2 * T, 8.94 - 2 * T, 1.6 - T, 0.6)
+    n = len(o0)
+    for a, b in ((o0, o1), (o1, i1), (i1, i0)):
+        for k in range(n): bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+    bm.faces.new(list(reversed(o0)))
+    me = bpy.data.meshes.new(name + '_shell'); bm.to_mesh(me); bm.free()
+    for f in me.polygons: f.use_smooth = True
+    sh = bpy.data.objects.new(name + '_shell', me); set_mat(sh, M['steel']); link(sh, g)
+    back = box(name + '_back', 2.6, 8.3, 0.1, M['ic'], 0.0); back.location = (0, 0, 0.6); link(back, g)
+    tg = box(name + '_tongue', 0.7, 6.6, 5.6, M['ic'], 0.0); tg.location = (0, 0, 0.6); link(tg, g)
+    for zz in (-1, 1):
+        c = box(name + '_pins', 0.04, 5.6, 3.2, M['gold'], 0.0); c.location = (zz * 0.37, 0, 2.9); link(c, g)
+    return g
+
 def usbc_breakout(parent, s):
     """4-pin USB-C socket breakout glued on the PCB top; receptacle mouth in the outer wall (s=-1 left)."""
     g = group('usb_breakout', parent)
     bd = box('usb_bo_pcb', 11.0, 12.5, 1.0, M['mask'], 0.4); bd.location = (0, 0, 0); link(bd, g)
-    shell = loft('usbc_shell', [(rrect(3.26, 8.94, 1.6, 10), 0), (rrect(3.26, 8.94, 1.6, 10), 7.35)], M['steel'], cap_top=False)
-    shell.rotation_euler.y = R(90 * s); shell.location = (-s * 1.75, 0, 1.0 + 1.63); link(shell, g)
-    inner = loft('usbc_in', [(rrect(2.5, 8.1, 1.2, 10), 0), (rrect(2.5, 8.1, 1.2, 10), 7.0)], M['ic'], cap_bottom=False)
-    inner.rotation_euler.y = R(90 * s); inner.location = shell.location.copy(); inner.location.x += -s * 0.25; link(inner, g)
-    tg = box('tongue', 4.5, 6.6, 0.7, M['ic'], 0.1); tg.rotation_euler.z = R(90)
-    tg.location = (s * 1.93, 0, 1.0 + 1.63 - 0.35)
-    link(tg, g)
+    rc = usbc_receptacle(g, 'usbc_bo'); rc.rotation_euler.y = R(90 * s); rc.location = (-s * 1.75, 0, 1.0 + 1.63)
     for i, mm in enumerate(('wire_r', 'wire_w', 'wire_g', 'wire_k')):
         y = -2.4 + i * 1.6; x0 = -s * 4.5
         curve_wire('usbw', [(x0, y, 1.1), (x0 - s * 3.5, y * 1.2, 2.2), (x0 - s * 8.0, y * 1.1, 1.0)], 0.9, M[mm], g)
@@ -516,12 +530,7 @@ def half_thin(side, parent):
         elif n == 'USB_C_C168688':
             # mid-mount receptacle: straddles the PCB, its face at the outer edge (notch)
             xo = -14.15 if s < 0 else 2 * CX + 14.15
-            sh = loft('usbc_mid', [(rrect(3.26, 8.94, 1.6, 10), 0), (rrect(3.26, 8.94, 1.6, 10), 7.35)], M['steel'], cap_top=False)
-            sh.rotation_euler.y = R(-90 * s); sh.location = (xo - s * 7.35, 1.8 if True else y, PCB_TOP - 0.6); link(sh, gC)
-            inn = loft('usbc_mid_in', [(rrect(2.5, 8.1, 1.2, 10), 0), (rrect(2.5, 8.1, 1.2, 10), 7.0)], M['ic'], cap_bottom=False)
-            inn.rotation_euler.y = sh.rotation_euler.y; inn.location = sh.location.copy(); link(inn, gC)
-            tg = box('tongue', 4.5, 6.6, 0.7, M['ic'], 0.1); tg.rotation_euler.z = R(90)
-            tg.location = (xo - s * 3.6, 1.8, PCB_TOP - 0.6 - 0.35); link(tg, gC)
+            rc = usbc_receptacle(gC, 'usbc_mid'); rc.rotation_euler.y = R(90 * s); rc.location = (xo - s * 7.35, 1.8, PCB_TOP - 0.6)
         elif n == 'SW_MSK12C02':
             g = group('msk12c02', gC); g.location = (x, y, PCB_TOP)
             b = box('msk_body', 2.6, 6.7, 1.4, M['steel'], 0.1); link(b, g)
@@ -658,7 +667,7 @@ if SHOT == 'docked':
     area('key', mm_(-250, -420, 520), mm_(131, 60, 0), 0.9, 260, (1.0, 0.96, 0.9))
     area('fill', mm_(650, -250, 300), mm_(131, 60, 0), 1.2, 90, (0.85, 0.9, 1.0))
     area('rim', mm_(131, 600, 450), mm_(131, 0, 0), 1.0, 120)
-    camera(mm_(-250, -430, 330), mm_(131, 70, 55), lens=38, fstop=6.3, focus=0.52)
+    camera(mm_(-250, -430, 330), mm_(131, 70, 55), lens=38)
 elif SHOT == 'docked_front':
     front = -37.9 - 1.5
     yoga_book(root, front)
@@ -667,7 +676,7 @@ elif SHOT == 'docked_front':
     area('key', mm_(-200, -500, 600), mm_(131, 60, 0), 1.0, 300, (1.0, 0.96, 0.9))
     area('fill', mm_(500, -400, 350), mm_(131, 60, 0), 1.2, 110, (0.85, 0.9, 1.0))
     area('rim', mm_(131, 600, 450), mm_(131, 0, 0), 1.0, 100)
-    camera(mm_(131, -600, 330), mm_(131, 75, 75), lens=40, fstop=8)
+    camera(mm_(131, -600, 330), mm_(131, 75, 75), lens=40)
 elif SHOT == 'top':
     desk(0.0)
     world(0.6)
@@ -681,8 +690,8 @@ elif SHOT == 'closeup':
     area('key', mm_(-250, -250, 250), mm_(0, 0, 5), 0.5, 60, (1.0, 0.95, 0.88))
     area('fill', mm_(200, -200, 150), mm_(0, 0, 5), 0.5, 18, (0.85, 0.9, 1.0))
     area('rim', mm_(-120, 250, 120), mm_(0, 0, 5), 0.4, 40)
-    if THIN: camera(mm_(-100, -62, 32), mm_(-15, -6, 3.5), lens=75, fstop=5.6)
-    else: camera(mm_(-100, -78, 36), mm_(-15, -20, 5), lens=75, fstop=5.6)
+    if THIN: camera(mm_(-100, -62, 32), mm_(-15, -6, 3.5), lens=75)
+    else: camera(mm_(-100, -78, 36), mm_(-15, -20, 5), lens=75)
 elif SHOT == 'apart':
     for h, sg in ((L_, -1), (Rh, 1)):
         c = Vector((CX + sg * 74, 18.6, 0)); rot = Matrix.Rotation(R(-sg * 14), 3, 'Z')
@@ -692,7 +701,7 @@ elif SHOT == 'apart':
     area('key', mm_(-200, -400, 500), mm_(131, 18, 0), 1.0, 220, (1.0, 0.96, 0.9))
     area('fill', mm_(500, -300, 300), mm_(131, 18, 0), 1.0, 70, (0.85, 0.9, 1.0))
     area('rim', mm_(131, 500, 300), mm_(131, 18, 0), 1.0, 120)
-    camera(mm_(131, -330, 290), mm_(131, 12, 0), lens=38, fstop=8)
+    camera(mm_(131, -330, 290), mm_(131, 12, 0), lens=38)
 elif SHOT == 'join':
     L_.location = (-22, 0, 0); Rh.location = (22, 0, 0)
     desk(0.0)
@@ -700,7 +709,7 @@ elif SHOT == 'join':
     area('key', mm_(60, -300, 300), mm_(131, 20, 5), 0.7, 120, (1.0, 0.96, 0.9))
     area('rim', mm_(300, 300, 200), mm_(131, 20, 5), 0.6, 60)
     area('fill', mm_(-100, 0, 300), mm_(131, 20, 5), 0.6, 40, (0.85, 0.9, 1.0))
-    camera(mm_(215, -110, 70), mm_(118, 22, 5), lens=45, fstop=5.6)
+    camera(mm_(215, -110, 70), mm_(118, 22, 5), lens=45)
 elif SHOT == 'exploded':
     Rh.hide_viewport = True
     for o in Rh.children_recursive: o.hide_render = True
@@ -710,7 +719,7 @@ elif SHOT == 'exploded':
     area('key', mm_(-200, -350, 400), mm_(60, 18, 10), 1.0, 220, (1.0, 0.96, 0.9))
     area('fill', mm_(400, -250, 200), mm_(60, 18, 10), 1.0, 80, (0.85, 0.9, 1.0))
     area('rim', mm_(60, 400, 300), mm_(60, 18, 10), 1.0, 100)
-    camera(mm_(-150, -330, 330), mm_(58, 20, -4), lens=50, fstop=11)
+    camera(mm_(-150, -330, 330), mm_(58, 20, -4), lens=50)
 
 r = scene.render
 r.engine = 'CYCLES'; scene.cycles.device = 'CPU'
