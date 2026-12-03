@@ -121,9 +121,14 @@ gets it back.
 * **Battery:** a **403040** cell (4.0 × 30 × 40 mm, typically about 500 mAh; check the one you buy)
   in the empty front corner of each half, in front of the outer columns. The PCB has a notch there,
   open to the front edge, and the floor under it is 0.6 mm, so the cell sits at 0.6 – 4.6 mm, with
-  0.7 mm to the plate for swelling. Its leads solder to the `BT` pads beside the notch. That's about
+  0.7 mm to the plate for swelling. Its lead plugs into `BT`, a **JST ACH** header (BM02B-ACHSS-GAN-ETF,
+  C5118738, 1.2 mm pitch, placed by JLC) beside the notch: its plug drops in from above and its wires
+  leave sideways towards the cell, so the pair is only 1.4 mm tall under the plate's 1.7 mm. Cells don't
+  come with ACH plugs, so splice a pre-crimped ACHR-02V lead (AWG 28–32) to the
+  cell's leads, red to the `+` mark, and sleeve the joints. That's about
   four times a 301230 cell: a few weeks per charge on the left (central) half, longer on the right.
-  The mono has a notch in both corners; use either. A 5 mm 503040 (about 600 mAh) would need a
+  The mono has a notch in both corners but its header is by the left one; a cell in the right notch
+  needs a lead long enough to reach it. A 5 mm 503040 (about 600 mAh) would need a
   second, 0.5 mm bump over that corner. Two candidate docking-magnet sites moved out of that corner.
 * **Join:** the face is 6.1 mm tall, so four 4 × 2 mm magnets and two 2 × 10 mm dowel
   pins (5 mm in each half, at the ends of the join) replace the 6 mm magnets and 3 mm pins. The
@@ -191,3 +196,5 @@ standard 2-layer process. The mid-mount USB-C's pads and the tracks leaving them
 its notch than the 0.5 mm board-edge rule; the custom rules sit beside each board (`.kicad_dru`).
 They were routed with Freerouting 1.9 (`xvfb-run java -jar freerouting-1.9.0.jar -de … -do … -mp 100`):
 2.1 wrote incomplete session files for these boards.
+When the battery pads became the JST ACH header (December 2026), only the tracks around it were
+cleared and Freerouting reconnected them, so the rest of the routing is unchanged.
