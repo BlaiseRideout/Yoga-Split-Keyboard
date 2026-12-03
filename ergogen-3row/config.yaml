@@ -205,9 +205,9 @@ pcbs:
         what: slide_switch_tht
         adjust: {shift: [-8.95, -28], rotate: 90}
         params: {from: BAT_P, to: RAW}
-      battery:
-        what: battery_pads
-        adjust: {shift: [116, 26.5]}
+      battery:   # LiPo in the front-outer corner under the frame; Molex PicoBlade 2-pin side-entry header
+        what: picoblade_2p
+        adjust: {shift: [44.5, -9], rotate: -90}
         params: {pos: BAT_P, neg: GND}
       chg_link:
         what: charge_link
@@ -318,9 +318,9 @@ pcbs:
         what: slide_switch_tht
         adjust: {shift: [270.95, -28], rotate: -90}
         params: {from: BAT_P, to: RAW}
-      battery:
-        what: battery_pads
-        adjust: {shift: [146, 26.5]}
+      battery:   # LiPo in the front-outer corner under the frame; Molex PicoBlade 2-pin side-entry header
+        what: picoblade_2p
+        adjust: {shift: [217.5, -9], rotate: 90}
         params: {pos: BAT_P, neg: GND}
       chg_link:
         what: charge_link
@@ -431,9 +431,9 @@ pcbs:
         what: slide_switch_tht
         adjust: {shift: [-8.95, -28], rotate: 90}
         params: {from: BAT_P, to: RAW}
-      battery:
-        what: battery_pads
-        adjust: {shift: [131, 26.5]}
+      battery:   # LiPo in the front-outer corner under the frame; Molex PicoBlade 2-pin side-entry header
+        what: picoblade_2p
+        adjust: {shift: [44.5, -9], rotate: -90}
         params: {pos: BAT_P, neg: GND}
       reset:
         what: tht2

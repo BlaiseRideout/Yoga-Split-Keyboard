@@ -94,7 +94,7 @@ your elbows are relaxed. Choc spacing.
   rotates the key block and keeps the mirror axis on the split line. Try another angle by
   re-running it with a different number (the PCB, case outlines and firmware then need
   regenerating).
-* **Unchanged:** the centre area (nice!nano, nice!view or status LEDs, battery, charge link, reset,
+* **Unchanged:** the centre area (nice!nano, nice!view or status LEDs, charge link, reset,
   power switch), the mounting holes, the join faces and the docking magnet sites. The envelope is
   the same 295.3 × 113 mm, so it docks the same way.
 * **Matrix:** split halves use 4 rows × 6 columns (rows on D4–D7). The mono uses 6 rows × 7
@@ -105,7 +105,22 @@ your elbows are relaxed. Choc spacing.
   the base layer's number row, because the NUM layer already has the digits on the home row and the
   symbols above them. The GAME layer loses its 1–5 keys.
 * **Space:** rotating the blocks leaves an empty triangle in front of the outer columns. The case
-  still covers the full footprint, so it docks and fills the folio the same way.
+  still covers the full footprint, so it docks and fills the folio the same way. The LiPo now lives
+  there (see below).
+* **Battery in the front-outer corner (2026-12-03):** the cell lies on the PCB top under the frame's
+  solid border, between the side USB-C socket and the bottom row. The clear area is about 36 × 28 mm
+  (x 1–37, y −25 to +3 on the left half; mirrored on the right; the mono uses the left corner),
+  with 4.4 mm up to the frame. That takes a **35 × 25 mm cell up to 4.0 mm thick** with its
+  protection board folded on the end: a 402535 (about 300–400 mAh) or, for more height margin, a
+  302535 (about 250 mAh). The old spot by the controller only took about 16 × 30 mm. The leads go
+  into a **Molex PicoBlade 53048-0210** 2-pin side-entry header (1.25 mm pitch, 3.5 mm tall,
+  through-hole) beside the cell, which takes the "JST 1.25" / Molex 51021 plug many small cells
+  ship with. A standard JST-PH side-entry header is 4.8 mm tall and doesn't fit under the frame.
+  Sellers wire these plugs both ways round, so check the cell's red lead goes to the `+` pad
+  before plugging in, or re-pin the plug. The header is `BT1` (`picoblade_2p` footprint) at
+  (44.5, −9). The nice!nano's default charge current is about 100 mA, so a 400 mAh cell takes
+  about 4–5 hours to charge from empty. Stick the cell down with thin double-sided tape and put
+  Kapton over any exposed vias under it.
 * **Case:** `-D 'rows=3'` (`case/stl-3row/`), with the same tray features and frame options.
 
 ## Stack-up (z from the laptop screen up)
