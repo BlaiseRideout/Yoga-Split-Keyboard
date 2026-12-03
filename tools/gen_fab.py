@@ -42,6 +42,7 @@ PARTS = {  # footprint name -> (comment, footprint label, LCSC)
     'SMD_0805:100k': ('100k 0805 resistor', '0805', 'C17407'),
     'SMD_0805:4.7uF': ('4.7uF 0805 X5R capacitor, 25 V', '0805', 'C1779'),
     'SMD_0805:20pF': ('20pF 0805 C0G capacitor', '0805', 'C1798'),
+    'JST_ACH_BM02B-ACHSS-GAN-ETF': ('JST BM02B-ACHSS-GAN-ETF 1.2 mm 2-pin header (LiPo)', 'SMD-ACH-2P', 'C5118738'),
 }
 
 # JLC places each part with its own (EasyEDA/LCSC) footprint, whose zero rotation and origin can differ from
@@ -60,7 +61,7 @@ JLC = {
     'SMD_0805_LED:red': (180, 0.0, 0.0),
     'SMD_0805_LED:green': (180, 0.0, 0.0),
     'SMD_0805_LED:blue': (180, 0.0, 0.0),
-    # checked, no change: D_SOD-123 (1N4148W, B5819W, SMF5.0A), SMD_0805, SMD_1206, PG1316S
+    # checked, no change: D_SOD-123 (1N4148W, B5819W, SMF5.0A), SMD_0805, SMD_1206, PG1316S, JST ACH (2026-12-03)
 }
 
 rows, groups = [], collections.defaultdict(list)

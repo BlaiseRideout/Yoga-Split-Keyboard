@@ -1,6 +1,6 @@
 #!/bin/bash
 # Photoreal renders of the assembled 3-row split keyboard (Blender Cycles).
-# usage: tools/render/render.sh [shot ...]     shots: docked docked_front top closeup apart join exploded
+# usage: tools/render/render.sh [shot ...]     shots: docked docked_front top closeup apart join exploded (cutaways: battery usb_path pigtail)
 #        BUILD=thin tools/render/render.sh ...  renders the thin PG1316S build instead (files render_thin_<shot>.png)
 # env:   BLENDER=/path/to/blender (4.2 LTS)  SAMPLES=128  RES="1920 1200"  RENDER_WORK=build/render
 set -euo pipefail

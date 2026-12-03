@@ -451,12 +451,15 @@ def half(side, parent):
     fx = (lambda v: v) if s < 0 else (lambda v: 2 * CX - v)
     g = battery(gC, 25.0, 35.0, 3.8); g.location = (fx(18.5), -9.75, PCB_TOP + 0.05); g.rotation_euler.z = R(-90 * -s)
     pg, hd = picoblade(gC, bp, s)
-    # leads: off the protection board at the cell end (x 36 on the left) in a short S into the back of the plug
+    # leads: soldered to pads on the protection board at the cell end (top at PCB_TOP + 1.85), up over its
+    # edge and into the back of the plug (x 37.1 on the left)
+    zt = PCB_TOP + 1.85
     for i, mm in enumerate(('wire_r', 'wire_k')):
         yy = bp['y'] + (0.0 if i == 0 else (-1.25 if s < 0 else 1.25))
-        y0 = yy
-        curve_wire('batw', [(fx(35.2), y0, PCB_TOP + 1.9), (fx(36.3), y0, PCB_TOP + 1.85),
-                            (fx(36.6), yy, PCB_TOP + 1.8), (fx(37.6), yy, PCB_TOP + 1.75)], 0.6, M[mm], gC)
+        pd = box('bat_pad', 1.4, 1.0, 0.04, M['gold']); pd.location = (fx(33.6), yy, zt); link(pd, gC)
+        sj = cyl('solder', 1.0, 0.45, M['solder'], 16); sj.location = (fx(33.4), yy, zt); link(sj, gC)
+        curve_wire('batw', [(fx(33.0), yy, zt + 0.3), (fx(34.4), yy, zt + 0.35), (fx(35.6), yy, zt + 0.25),
+                            (fx(36.5), yy, PCB_TOP + 1.8), (fx(37.8), yy, PCB_TOP + 1.75)], 0.6, M[mm], gC)
     # dowel pins (glued in the left half) and join magnets
     from_face = -1 if side == 'left' else 1
     for yy in (-24, 66):
@@ -534,6 +537,7 @@ def half_thin(side, parent):
     pcb_board(side, gP)
     P = points()
     led_cols = [(1.0, 0.05, 0.02), (0.1, 1.0, 0.2), (0.1, 0.3, 1.0)]
+    bat_fp = None
     for f in footprints(side):
         x, y, r, n = f['x'], f['y'], f['rot'], f['name']
         if n == 'PG1316S':
@@ -581,13 +585,27 @@ def half_thin(side, parent):
             g.scale = (1, 0.8, 0.7)
         elif n == 'MountingHole_M2':
             g = cyl('screw', 3.8, 0.8, M['blackox'], 24); g.location = (x, y, PCB_TOP); link(g, gC)
-        elif n == 'Battery_Pads':
-            pass
-    # 403040 cell through the PCB notch, on the 0.6 mm floor (case_thin.scad cell2d)
+        elif n == 'JST_ACH_BM02B-ACHSS-GAN-ETF':
+            bat_fp = f
+    # 403040 cell through the PCB notch, on the 0.6 mm floor (case_thin.scad cell2d); kept with the PCB parts
+    # in the exploded view so its lead stays plugged in
     cx_ = 16.0 if s < 0 else 2 * CX - 16.0
-    g = group('cell', gT); g.location = (cx_, -19.25, 0.6)
+    g = group('cell', gC); g.location = (cx_, -19.25, 0.6)
     b = loft('pouch', [(rrect(40.0, 30.0, 1.2, 4), 0), (rrect(40.0, 30.0, 1.6, 4), 3.4), (rrect(39.0, 29.0, 1.8, 4), 4.0)], M['pouch']); link(b, g)
-    k = box('kapton', 7.0, 30.4, 0.06, M['kapton']); k.location = (16.0 * -s if False else (17.5 if s < 0 else -17.5), 0, 4.0); link(k, g)
+    k = box('kapton', 7.0, 30.4, 0.06, M['kapton']); k.location = (15.5 if s < 0 else -15.5, 0, 4.0); link(k, g)
+    # JST ACH header (1.2 mm pitch, its plug drops in from above, wires leave towards the cell) and the
+    # cell's lead: two AWG 30 wires out of the sealed end, up over the notch edge (x 36.5), along the PCB into the plug
+    fx = (lambda v: v) if s < 0 else (lambda v: 2 * CX - v)
+    by = bat_fp['y']; X0 = bat_fp['x'] if s < 0 else 2 * CX - bat_fp['x']   # header centre, left-half x
+    hd = box('ach_header', 4.3, 4.2, 0.9, M['nylon_w'], 0.1); hd.location = (fx(X0 - 0.15), by, PCB_TOP); link(hd, gC)
+    pl = box('ach_plug', 3.5, 3.4, 0.9, M['nylon_w'], 0.15); pl.location = (fx(X0 - 0.4), by, PCB_TOP + 0.5); link(pl, gC)
+    for dy in (-1.75, 1.75):
+        t = box('ach_tab', 0.7, 0.8, 0.5, M['steel']); t.location = (fx(X0 - 1.9), by + dy, PCB_TOP); link(t, gC)
+    tp = box('lead_tape', 0.15, 4.0, 2.2, M['kapton']); tp.location = (fx(36.03), by, 1.6); link(tp, gC)
+    for i, mm in enumerate(('wire_r', 'wire_k')):
+        yy = by + (0.6 if (i == 0) == (s < 0) else -0.6)
+        curve_wire('batw', [(fx(35.4), yy, 2.6), (fx(36.1), yy, 2.75), (fx(36.6), yy, 4.05), (fx(37.4), yy, PCB_TOP + 0.3),
+                            (fx(X0 - 3.0), yy, PCB_TOP + 0.3), (fx(X0 - 1.4), yy, PCB_TOP + 0.9)], 0.5, M[mm], gC)
     for yy in (-24, 66):
         if side == 'left':
             d = cyl('dowel', 2.0, 10.0, M['steel'], 24); d.rotation_euler.y = R(90); d.location = (CX - 5.0, yy, 2.4); link(d, gT)
@@ -762,8 +780,8 @@ elif SHOT == 'exploded':
     area('rim', mm_(60, 400, 300), mm_(60, 18, 10), 1.0, 100)
     camera(mm_(-150, -330, 330), mm_(58, 20, -4), lens=50)
 
-elif SHOT in ('pigtail', 'usb_path'):
-    # cutaway: top frame and nice!view lifted off to show the USB-C extension under them
+elif SHOT in ('pigtail', 'usb_path', 'battery'):
+    # cutaway: top frame (thin: plate) and nice!view lifted off to show the USB-C extension or the cell under them
     def _hidden(o):
         while o:
             if o.name.split('.')[0] in ('g_frame', 'nice_view'): return True
@@ -777,6 +795,13 @@ elif SHOT in ('pigtail', 'usb_path'):
         area('fill', mm_(200, 20, 120), mm_(113, 62, 6), 0.3, 14, (0.85, 0.9, 1.0))
         area('rim', mm_(113, 200, 90), mm_(113, 62, 6), 0.3, 22)
         camera(mm_(78, 12, 62), mm_(114, 63, 6), lens=62)
+    elif SHOT == 'battery':
+        # the cell and its lead plugged into the header, left half's front-outer corner
+        area('key', mm_(-40, -120, 160), mm_(30, -14, 3), 0.4, 45, (1.0, 0.96, 0.9))
+        area('fill', mm_(160, -60, 110), mm_(30, -14, 3), 0.3, 14, (0.85, 0.9, 1.0))
+        area('rim', mm_(30, 120, 90), mm_(30, -14, 3), 0.3, 22)
+        if THIN: camera(mm_(80, -46, 34), mm_(36, -13, 3), lens=70)
+        else: camera(mm_(72, -70, 52), mm_(31, -12, 3), lens=58)
     else:
         area('key', mm_(-150, -250, 400), mm_(55, 20, 5), 1.0, 180, (1.0, 0.96, 0.9))
         area('fill', mm_(400, -150, 250), mm_(55, 20, 5), 0.8, 50, (0.85, 0.9, 1.0))

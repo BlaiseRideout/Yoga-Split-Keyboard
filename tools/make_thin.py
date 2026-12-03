@@ -110,8 +110,10 @@ def centre(side, keys_where, col_net, row_net):
     # lever out through the side wall so it can be reached while docked
     t.append(fp('power', 'power_switch', SW_X[side], SW_Y, SW_R[side], '{from: BAT_P, to: SW_OUT}'))
     # the cell (403040, 4 x 30 x 40 mm) sits in a notch in the PCB in the front corner, on a thinned
-    # floor, so it's 4 mm thick without making the case thicker; its leads go to these pads
-    t.append(fp('battery', 'battery_pads', 39.5 if side != 'right' else 262 - 39.5, -8, 90, '{pos: BAT_P, neg: GND}'))
+    # floor, so it's 4 mm thick without making the case thicker; its lead plugs into a 1.4 mm-tall JST ACH
+    # header beside the notch (the plug's wires leave towards the cell)
+    t.append(fp('battery', 'ach_2p', 44 if side != 'right' else 262 - 44, -12, -90 if side != 'right' else 90,
+                '{pos: BAT_P, neg: GND}'))
     if side != 'mono':
         r = 0 if side == 'left' else 180
         kind = 'male' if side == 'left' else 'female'

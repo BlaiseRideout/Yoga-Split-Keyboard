@@ -28,6 +28,8 @@ the real design files rather than drawn by hand:
 
 ![USB-C pigtail: a bare solder-type plug in the nice!nano's port, its four wires looped back under it to the usb_nano pads](img/render_pigtail.png)
 
+![Cutaway of the battery corner: the cell's leads soldered to its protection board and plugged into the PicoBlade header](img/render_battery.png)
+
 ## Thin build
 
 ![Thin build docked on the Yoga Book 9i](img/render_thin_docked.png)
@@ -42,7 +44,9 @@ the real design files rather than drawn by hand:
 
 ![Thin build, outer edge: mid-mount USB-C in its notch and the slide switch](img/render_thin_closeup.png)
 
-![Thin build, exploded: 403040 cell in the floor, PCB with the MDBT50Q module, plate, caps](img/render_thin_exploded.png)
+![Thin build, exploded: 403040 cell in the PCB notch with its lead plugged in, PCB with the MDBT50Q module, plate, caps](img/render_thin_exploded.png)
+
+![Thin build, cutaway of the battery corner: the cell's lead over the notch edge into the JST ACH header](img/render_thin_battery.png)
 
 ## What comes from the design files
 
@@ -71,8 +75,10 @@ key tops 7.8 mm) and the 403040 cell where `case/case_thin.scad` puts it.
   USB-C pigtail is drawn as a bare solder-type plug with a small solder tab (about 9 × 4.4 mm) and
   26 AWG wires; the radial PTC is drawn bent flat, since standing up it would hit the top frame.
 * **Battery:** a 35 × 25 × 3.8 mm pouch cell (402535 class) in the front-outer corner under the
-  frame, its leads in a PicoBlade plug in the `BT1` header beside it (see
-  [design.md](design.md#3-row-variant-angled-key-blocks-ergogen-3row-pcb-3row)).
+  frame, its leads soldered to the cell's protection board and crimped into a PicoBlade plug in the
+  `BT1` header beside it (see [design.md](design.md#3-row-variant-angled-key-blocks-ergogen-3row-pcb-3row)).
+  The thin build's 403040 cell has a pre-crimped JST ACH lead spliced on, drawn as two AWG 30 wires
+  from its sealed end to the 1.4 mm-tall plug in `BT1` (see [thin.md](thin.md)).
 * **Thin build parts** (PG1316S body, caps at 16.05 × 16.25 mm and the 1.5U inner thumb cap at 16.05 × 25.5 mm, MDBT50Q-1MV2, mid-mount USB-C,
   MSK-12C02, SOD-123 and 0805 parts) are simplified bodies at their datasheet sizes. The three status
   LEDs are drawn lit red, green and blue.
@@ -88,6 +94,6 @@ SAMPLES=32 RES="1200 750" tools/render/render.sh closeup     # one quick preview
 
 `BUILD=thin tools/render/render.sh` renders the thin build instead (`render_thin_<shot>.png`).
 Output lands in `build/render/out/`. Each shot takes about 5–10 minutes on 4 CPU cores. Shots:
-`docked`, `docked_front`, `top`, `closeup`, `apart`, `join`, `exploded`, and the cutaways `usb_path`
-and `pigtail` (default build). `CABLE=1` plugs a USB-C
+`docked`, `docked_front`, `top`, `closeup`, `apart`, `join`, `exploded`, and the cutaways `battery`
+(both builds), `usb_path` and `pigtail` (default build). `CABLE=1` plugs a USB-C
 cable into the close-up.

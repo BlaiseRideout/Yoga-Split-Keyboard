@@ -193,8 +193,8 @@ pcbs:
         adjust: {shift: [-9.5, -15], rotate: 90}
         params: {from: BAT_P, to: SW_OUT}
       battery:
-        what: battery_pads
-        adjust: {shift: [39.5, -8], rotate: 90}
+        what: ach_2p
+        adjust: {shift: [44, -12], rotate: -90}
         params: {pos: BAT_P, neg: GND}
       chg_link:
         what: charge_link
@@ -353,8 +353,8 @@ pcbs:
         adjust: {shift: [271.5, -15], rotate: -90}
         params: {from: BAT_P, to: SW_OUT}
       battery:
-        what: battery_pads
-        adjust: {shift: [222.5, -8], rotate: 90}
+        what: ach_2p
+        adjust: {shift: [218, -12], rotate: 90}
         params: {pos: BAT_P, neg: GND}
       chg_link:
         what: charge_link
@@ -513,8 +513,8 @@ pcbs:
         adjust: {shift: [-9.5, -15], rotate: 90}
         params: {from: BAT_P, to: SW_OUT}
       battery:
-        what: battery_pads
-        adjust: {shift: [39.5, -8], rotate: 90}
+        what: ach_2p
+        adjust: {shift: [44, -12], rotate: -90}
         params: {pos: BAT_P, neg: GND}
       # status LEDs (0805, red/green/blue) on the display pins, driven by zmk-rgbled-widget
       led_r:

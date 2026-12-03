@@ -160,6 +160,7 @@ and 30 mm wide**: only ground pour and a few stitching vias were in the way, and
 | 32.768 kHz crystal | C32346 | 64,345 |
 | SMF5.0A | C193402 | 425,500 |
 | PTC 0.2 A 1206 | C185112 | 26,830 |
+| JST ACH 2-pin header BM02B-ACHSS-GAN-ETF (added 2026-12-03) | C5118738 | 8,402 (extended) |
 | 4.7 µF 0805 25 V X5R | C1779 | basic |
 | 20 pF 0805 C0G | C1798 | basic |
 | 0805 resistors 5.1k / 10k / 100k / 680R / 150R | C27834 / C17414 / C17407 / C17798 / C17471 | basic |
@@ -177,7 +178,8 @@ and 30 mm wide**: only ground pour and a few stitching vias were in the way, and
 4. **The SWD header's VDD pin** is the regulator's output, not an input. Power the board from its cell or
    USB while flashing, and use the probe's VDD only as a voltage reference. Don't drive 3.3 V into it.
 5. **No battery protection on the board.** Buy 403040 cells that have their own protection board (most do),
-   and check the lead polarity before soldering: nothing on the board survives a reversed cell.
+   and check the polarity of the ACH lead against the `+` mark before plugging in: nothing on the board
+   survives a reversed cell.
 6. **The 32.768 kHz crystal traces are 10 to 13 mm long**, with the load capacitors about 8 mm from the module.
    That should work, but it's longer than Nordic's layouts. If Bluetooth turns out unreliable on the first board, a
    firmware build with `CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y` runs from the internal oscillator instead, so no
