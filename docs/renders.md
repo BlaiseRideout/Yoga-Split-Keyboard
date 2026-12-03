@@ -24,6 +24,10 @@ the real design files rather than drawn by hand:
 
 ![Exploded view of the left half](img/render_exploded.png)
 
+![Cutaway with the top frame off: side USB-C socket, its wires to the edge pads, and the nice!nano](img/render_usb_path.png)
+
+![USB-C pigtail: a bare solder-type plug in the nice!nano's port, its four wires looped back under it to the usb_nano pads](img/render_pigtail.png)
+
 ## Thin build
 
 ![Thin build docked on the Yoga Book 9i](img/render_thin_docked.png)
@@ -63,7 +67,9 @@ key tops 7.8 mm) and the 403040 cell where `case/case_thin.scad` puts it.
   dark modifiers and a teal thumb key, Choc tactile (brown-stem) switches. The Yoga Book is a simple
   Tidal Teal model at its published size (299.1 × 204.4 × 7.95 mm per half), not Lenovo's CAD.
 * **Component bodies are simplified models** at their datasheet sizes (Choc v1 housing, nice!nano,
-  nice!view, 4-pin USB-C breakout, OS102011MA1Q, DO-35/DO-41 diodes, 2-pin magnetic pogo).
+  nice!view, 4-pin USB-C breakout, OS102011MA1Q, DO-35/DO-41 diodes, 2-pin magnetic pogo). The
+  USB-C pigtail is drawn as a bare solder-type plug with a small solder tab (about 9 × 4.4 mm) and
+  26 AWG wires; the radial PTC is drawn bent flat, since standing up it would hit the top frame.
 * **Battery placement:** the design reserves a 20 × 30 mm LiPo in the centre area without fixing its
   spot. The renders put a 16 × 30 mm cell between the inner thumb key and the join wall, wired to the
   battery pads. A 20 mm wide cell there shows through the frame's cap opening beside the 1.5u thumb
@@ -83,5 +89,6 @@ SAMPLES=32 RES="1200 750" tools/render/render.sh closeup     # one quick preview
 
 `BUILD=thin tools/render/render.sh` renders the thin build instead (`render_thin_<shot>.png`).
 Output lands in `build/render/out/`. Each shot takes about 5–10 minutes on 4 CPU cores. Shots:
-`docked`, `docked_front`, `top`, `closeup`, `apart`, `join`, `exploded`. `CABLE=1` plugs a USB-C
+`docked`, `docked_front`, `top`, `closeup`, `apart`, `join`, `exploded`, and the cutaways `usb_path`
+and `pigtail` (default build). `CABLE=1` plugs a USB-C
 cable into the close-up.
