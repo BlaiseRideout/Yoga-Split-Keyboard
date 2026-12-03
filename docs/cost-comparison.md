@@ -176,6 +176,9 @@ controller, screen or LEDs, charge link, case and docking. Choc spacing only so 
 | **Mono, first build** | THT ≈ $255 / SMT ≈ $300 | THT **≈ $237** / SMT **≈ $278** | **~$18–22** |
 
 PCB prices don't change: the boards are the same size, and JLC prices by area and quantity.
+The 3-row boards take a bigger cell (35 × 25 mm, e.g. 402535) in the front corner and add a Molex
+PicoBlade 53048-0210 header per half (LCSC C505099), so budget a few dollars more for the cells and
+headers than the 402030 line in the table above (prices not checked).
 The saving is real but small, about 6%. The bigger reasons to pick 3 rows are the angled blocks
 and a shorter reach, not cost.
 

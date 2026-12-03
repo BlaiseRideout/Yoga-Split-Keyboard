@@ -114,6 +114,7 @@ M['kapton'] = mat('kapton', (0.75, 0.42, 0.05), 0.25, coat=0.6, trans=0.3)
 M['wire_r'] = mat('wire_red', (0.55, 0.03, 0.02), 0.4)
 M['wire_k'] = mat('wire_black', (0.02, 0.02, 0.02), 0.4)
 M['wire_g'] = mat('wire_green', (0.03, 0.35, 0.08), 0.4)
+M['nylon_w'] = mat('nylon_w', (0.85, 0.83, 0.76), 0.5)
 M['solder'] = mat('solder', (0.78, 0.78, 0.76), 0.25, 1.0)
 M['plug_pcb'] = mat('plug_pcb', (0.02, 0.12, 0.30), 0.4, coat=0.3)
 M['wire_w'] = mat('wire_white', (0.75, 0.75, 0.75), 0.4)
@@ -279,14 +280,28 @@ def nice_view(parent, flip):
     gl = box('lcd_glass', 12.6, 30.0, 0.35, M['lcd_glass'], 0.1); gl.location = (0, -0.2, 1.72); link(gl, g)
     return g
 
-def battery(parent):
+def battery(parent, w=16.0, l=30.0, th=3.6):
+    """Pouch cell along local +y, its protection board folded onto the sealed end (last 4 mm), leads off +y."""
     g = group('battery', parent)
-    b = loft('pouch', [(rrect(16.0, 30.0, 1.2, 4), 0), (rrect(16.0, 30.0, 1.6, 4), 3.0),
-                       (rrect(15.0, 29.0, 1.8, 4), 3.6)], M['pouch'])
-    link(b, g)
-    k = box('kapton', 16.4, 7.0, 0.06, M['kapton']); k.location = (0, 12.0, 3.6); link(k, g)
-    pc = box('prot_pcb', 12.0, 3.6, 0.8, M['wire_g'], 0.2); pc.location = (0, 16.2, 1.2); link(pc, g)
+    b = loft('pouch', [(rrect(w, l - 4, 1.2, 4), 0), (rrect(w, l - 4, 1.6, 4), th - 0.6),
+                       (rrect(w - 1.0, l - 5.0, 1.8, 4), th)], M['pouch'])
+    b.location = (0, -2.0, 0); link(b, g)
+    k = box('kapton', w - 0.6, 6.0, 0.06, M['kapton']); k.location = (0, l / 2 - 7.5, th); link(k, g)
+    pc = box('prot_pcb', w - 3, 3.6, 0.8, M['wire_g'], 0.2); pc.location = (0, l / 2 - 2.0, 1.0); link(pc, g)
     return g
+
+def picoblade(parent, fp, s):
+    """Molex PicoBlade 53048-0210 side-entry header (from its footprint) with the cell's 51021 plug in it."""
+    r = R(fp['rot'])
+    def W_(lx, ly):   # footprint-local KiCad coords -> ergogen
+        return (fp['x'] + lx * math.cos(r) + ly * math.sin(r), fp['y'] - (-lx * math.sin(r) + ly * math.cos(r)))
+    g = group('picoblade', parent)
+    cx_, cy_ = W_(0.625, 1.7); ang = math.atan2(*reversed([a - b for a, b in zip(W_(0, 1), W_(0, 0))]))
+    hd = group('pb_header', g); hd.location = (cx_, cy_, PCB_TOP); hd.rotation_euler.z = ang - R(90)
+    # local frame of hd: +y = the plug's insertion direction reversed (towards the mating face), x across the pins
+    body = box('pb_body', 4.25, 5.5, 3.5, M['nylon_w'], 0.15); link(body, hd)
+    plug = box('pb_plug', 3.6, 4.2, 2.6, M['nylon_w'], 0.2); plug.location = (0, 3.6, 0.45); link(plug, hd)
+    return g, hd
 
 def usb_pigtail(parent):
     """Bare solder-type USB-C plug in the nice!nano's port, 4 wires from its solder tab looped back down to the
@@ -430,20 +445,18 @@ def half(side, parent):
         elif n == 'USB_Wire_Pads_1x04' and f['ref'] == 'J2':
             # USB-C plug pigtail: bare solder-type plug in the nano's port, wires looped back under it to the pads
             g = usb_pigtail(gC); g.location = (x, y, PCB_TOP)
-    # battery between the inner thumb and the join wall (20 x 30 class LiPo)
-    bx_ = 121.6 if s < 0 else 2 * CX - 121.6
-    g = battery(gC); g.location = (bx_, -12.3, PCB_TOP + 0.05)
-    bp = [f for f in fps if f['name'] == 'Battery_Pads'][0]
+    # LiPo (402535 class, 35 x 25 mm) on the PCB in the front-outer corner under the frame, leads into a
+    # PicoBlade header beside it (ergogen battery)
+    bp = [f for f in fps if f['name'].startswith('Molex_PicoBlade')][0]
     fx = (lambda v: v) if s < 0 else (lambda v: 2 * CX - v)
-    py = -12.3 + 16.2; zt = PCB_TOP + 0.05 + 2.0; bx0, by0 = 116.0, bp['y']
-    routes = (  # left-half coordinates: the wire lane runs between the resistor and diode columns
-        [(116.3, py, zt), (115.0, py + 1.6, PCB_TOP + 1.3), (113.6, py + 5.0, PCB_TOP + 0.55), (113.6, by0 - 5.0, PCB_TOP + 0.55),
-         (114.0, by0 - 1.8, PCB_TOP + 0.6), (bx0 - 2.0, by0, PCB_TOP + 0.2)],
-        [(117.4, py, zt), (115.9, py + 2.0, PCB_TOP + 1.3), (114.6, py + 5.6, PCB_TOP + 0.55), (114.6, by0 - 5.6, PCB_TOP + 0.55),
-         (116.6, by0 - 3.0, PCB_TOP + 0.6), (bx0 + 2.0, by0 - 1.6, PCB_TOP + 0.6), (bx0 + 2.0, by0, PCB_TOP + 0.2)])
-    for i, pts in enumerate(routes):
-        mm = ('wire_r', 'wire_k')[i if s < 0 else 1 - i]   # pad 1 (+) is the left-hand pad of the unmirrored footprint
-        curve_wire('batw', [(fx(px), py_, pz) for px, py_, pz in pts], 0.9, M[mm], gC)
+    g = battery(gC, 25.0, 35.0, 3.8); g.location = (fx(18.5), -9.75, PCB_TOP + 0.05); g.rotation_euler.z = R(-90 * -s)
+    pg, hd = picoblade(gC, bp, s)
+    # leads: off the protection board at the cell end (x 36 on the left) in a short S into the back of the plug
+    for i, mm in enumerate(('wire_r', 'wire_k')):
+        yy = bp['y'] + (0.0 if i == 0 else (-1.25 if s < 0 else 1.25))
+        y0 = yy
+        curve_wire('batw', [(fx(35.2), y0, PCB_TOP + 1.9), (fx(36.3), y0, PCB_TOP + 1.85),
+                            (fx(36.6), yy, PCB_TOP + 1.8), (fx(37.6), yy, PCB_TOP + 1.75)], 0.6, M[mm], gC)
     # dowel pins (glued in the left half) and join magnets
     from_face = -1 if side == 'left' else 1
     for yy in (-24, 66):

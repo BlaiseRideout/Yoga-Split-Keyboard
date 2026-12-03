@@ -53,7 +53,7 @@ because the nice!nano carries the rest.
 | USB connector and its ESD protection | Yes | — |
 | Power switch between battery and B+ | No, the docs recommend one | Yes (THT slide switch, SMT side switch) |
 | Reset button | Pads only | Yes, pads or a tact switch |
-| Battery connector | Pads only. The docs prefer a PCB connector with a switch over soldering to the nano | Battery pads on the PCB, behind the switch |
+| Battery connector | Pads only. The docs prefer a PCB connector with a switch over soldering to the nano | 3-row boards: a Molex PicoBlade 2-pin header in the front-outer corner, behind the switch. Other boards: battery pads |
 | RAW pin | Battery input. The FAQ warns against boards that join RAW to VCC | RAW goes only to the power switch. VCC and RAW are separate |
 | ESD on extra exposed contacts | — | TVS on the charge link (new) |
 | Reverse-polarity protection | No | No. Splitkb's Halcyon battery board has it. Here, use cells with a protection board and check polarity once when soldering |
@@ -65,7 +65,8 @@ when off.
 ## Known limits (not changed)
 
 * **Battery polarity:** there's no reverse-polarity protection, and the nice!nano has none either.
-  The silkscreen marks `+`, and the pouch cell's leads are soldered once. Buy cells with a built-in
+  The silkscreen marks `+`, and on boards with pads the pouch cell's leads are soldered once. On the
+  3-row boards' PicoBlade header, check each cell's plug polarity before plugging it in. Buy cells with a built-in
   protection board (most 402030 cells have one).
 * **Antenna end:** unverified. The keep-out covers both ends to be safe. If Nice Keyboards confirms
   the end, the keep-out could shrink to that end only and the pour would grow a little.

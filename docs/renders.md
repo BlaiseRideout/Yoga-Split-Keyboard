@@ -70,10 +70,9 @@ key tops 7.8 mm) and the 403040 cell where `case/case_thin.scad` puts it.
   nice!view, 4-pin USB-C breakout, OS102011MA1Q, DO-35/DO-41 diodes, 2-pin magnetic pogo). The
   USB-C pigtail is drawn as a bare solder-type plug with a small solder tab (about 9 × 4.4 mm) and
   26 AWG wires; the radial PTC is drawn bent flat, since standing up it would hit the top frame.
-* **Battery placement:** the design reserves a 20 × 30 mm LiPo in the centre area without fixing its
-  spot. The renders put a 16 × 30 mm cell between the inner thumb key and the join wall, wired to the
-  battery pads. A 20 mm wide cell there shows through the frame's cap opening beside the 1.5u thumb
-  key, so either use a narrower cell (e.g. 301630) or find it another spot.
+* **Battery:** a 35 × 25 × 3.8 mm pouch cell (402535 class) in the front-outer corner under the
+  frame, its leads in a PicoBlade plug in the `BT1` header beside it (see
+  [design.md](design.md#3-row-variant-angled-key-blocks-ergogen-3row-pcb-3row)).
 * **Thin build parts** (PG1316S body, caps at 16.05 × 16.25 mm and the 1.5U inner thumb cap at 16.05 × 25.5 mm, MDBT50Q-1MV2, mid-mount USB-C,
   MSK-12C02, SOD-123 and 0805 parts) are simplified bodies at their datasheet sizes. The three status
   LEDs are drawn lit red, green and blue.

@@ -142,7 +142,7 @@ python3 tools/check_matrix.py pcb/*/*.kicad_pcb                 # one diode per 
    **bottom**, the banded end on the square pad. Solder them from the top and trim the leads flush,
    because the gap under the PCB is 2.2 mm. Then fit the switches from the top and solder them from
    the bottom, trimming their pins too. Bend the PTC flat before you solder it. The controller,
-   display, battery, power switch, pogo connector, the two 1N5819 diodes and the P4KE6.8A TVS diode
+   display, battery connector (PicoBlade, in the front-outer corner on the 3-row boards), power switch, pogo connector, the two 1N5819 diodes and the P4KE6.8A TVS diode
    (all lying flat, TVS band on the round pad) go on the **top**. Wire the side-wall USB-C socket
    breakout and the nice!nano's plug pigtail to their 4-pad footprints (`usb_edge`, `usb_nano`). The 1.5u inner thumb switch sits turned 90° on purpose.
    SMT (`hotswap-smd/`): JLC places the sockets and diodes on the bottom, and the switches
