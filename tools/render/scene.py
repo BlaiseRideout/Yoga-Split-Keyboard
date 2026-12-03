@@ -334,8 +334,11 @@ def usbc_breakout(parent, s):
     bd = box('usb_bo_pcb', 11.0, 12.5, 1.0, M['mask'], 0.4); bd.location = (0, 0, 0); link(bd, g)
     rc = usbc_receptacle(g, 'usbc_bo'); rc.rotation_euler.y = R(90 * s); rc.location = (-s * 1.75, 0, 1.0 + 1.63)
     for i, mm in enumerate(('wire_r', 'wire_w', 'wire_g', 'wire_k')):
-        y = -2.4 + i * 1.6; x0 = -s * 4.5
-        curve_wire('usbw', [(x0, y, 1.1), (x0 - s * 3.5, y * 1.2, 2.2), (x0 - s * 8.0, y * 1.1, 1.0)], 0.9, M[mm], g)
+        # from the breakout's solder pads (inner edge) in a short arch to the usb_edge pads (J1, 8.35 mm inboard)
+        y = -3.81 + i * 2.54; x0 = -s * 4.4; x1 = -s * 8.35
+        pd = box('bo_pad', 1.4, 1.6, 0.04, M['gold'], 0.0); pd.location = (x0, y, 1.0); link(pd, g)
+        sj = cyl('solder', 1.3, 0.45, M['solder'], 16); sj.location = (x0, y, 1.0); link(sj, g)
+        curve_wire('usbw', [(x0, y, 1.45), (x0 - s * 1.6, y, 2.1), (x1 + s * 1.4, y, 1.6), (x1, y, 0.15)], 0.85, M[mm], g)
     return g
 
 def power_switch(parent, s):
