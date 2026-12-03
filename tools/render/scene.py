@@ -114,6 +114,8 @@ M['kapton'] = mat('kapton', (0.75, 0.42, 0.05), 0.25, coat=0.6, trans=0.3)
 M['wire_r'] = mat('wire_red', (0.55, 0.03, 0.02), 0.4)
 M['wire_k'] = mat('wire_black', (0.02, 0.02, 0.02), 0.4)
 M['wire_g'] = mat('wire_green', (0.03, 0.35, 0.08), 0.4)
+M['solder'] = mat('solder', (0.78, 0.78, 0.76), 0.25, 1.0)
+M['plug_pcb'] = mat('plug_pcb', (0.02, 0.12, 0.30), 0.4, coat=0.3)
 M['wire_w'] = mat('wire_white', (0.75, 0.75, 0.75), 0.4)
 M['glass_d'] = mat('diode_glass', (0.9, 0.35, 0.08), 0.05, trans=0.6)
 M['lcd_glass'] = mat('lcd_glass', (1, 1, 1), 0.02, trans=1.0, ior=1.5)
@@ -242,17 +244,18 @@ def keycap(name, w, h, m, homing=False, H=2.4):
 
 def nice_nano(parent):
     g = group('nice_nano', parent)
-    pcb = box('nano_pcb', 18.0, 33.3, 1.0, M['mask'], 0.3); link(pcb, g)
+    OY = 1.27   # the ProMicro outline runs 15.24 mm forward and 17.78 mm back (USB end) of the footprint origin
+    pcb = box('nano_pcb', 18.0, 33.3, 1.0, M['mask'], 0.3); pcb.location = (0, OY, 0); link(pcb, g)
     for i in range(12):
         for sx in (-7.62, 7.62):
             p = cyl('pad', 1.6, 1.02, M['gold'], 16); p.location = (sx, -13.97 + i * 2.54, -0.01); link(p, g)
             pin = cyl('pin', 0.64, 3.2, M['gold'], 8); pin.location = (sx, -13.97 + i * 2.54, -2.6); link(pin, g)
-    chip = box('nrf52840', 7.0, 7.0, 0.85, M['ic'], 0.1); chip.location = (0, 2, 1.0); chip.rotation_euler.z = R(45); link(chip, g)
-    ant = box('antenna', 14.0, 3.0, 0.04, M['gold'], 0.0); ant.location = (0, -15.0, 1.0); link(ant, g)
+    chip = box('nrf52840', 7.0, 7.0, 0.85, M['ic'], 0.1); chip.location = (0, 2 + OY, 1.0); chip.rotation_euler.z = R(45); link(chip, g)
+    ant = box('antenna', 14.0, 3.0, 0.04, M['gold'], 0.0); ant.location = (0, -15.0 + OY, 1.0); link(ant, g)
     usb = loft('nano_usbc', [(rrect(8.94, 3.26, 1.6, 8), 0), (rrect(8.94, 3.26, 1.6, 8), 7.35)], M['steel'])
-    usb.rotation_euler.x = R(-90); usb.location = (0, 16.65 - 6.6, 1.0 + 1.63); link(usb, g)
+    usb.rotation_euler.x = R(-90); usb.location = (0, 16.65 - 6.6 + OY, 1.0 + 1.63); link(usb, g)
     for (x, y, s) in ((-4, 9, 1.6), (4, 9, 1.6), (-5, -6, 1.0), (5, -5, 1.0), (0, 10.5, 1.0)):
-        c = box('smd', s, s * 0.55, 0.5, M['ic'] if s > 1.2 else M['nickel'], 0.05); c.location = (x, y, 1.0); link(c, g)
+        c = box('smd', s, s * 0.55, 0.5, M['ic'] if s > 1.2 else M['nickel'], 0.05); c.location = (x, y + OY, 1.0); link(c, g)
     return g
 
 def nice_view(parent, flip):
@@ -283,6 +286,26 @@ def battery(parent):
     link(b, g)
     k = box('kapton', 16.4, 7.0, 0.06, M['kapton']); k.location = (0, 12.0, 3.6); link(k, g)
     pc = box('prot_pcb', 12.0, 3.6, 0.8, M['wire_g'], 0.2); pc.location = (0, 16.2, 1.2); link(pc, g)
+    return g
+
+def usb_pigtail(parent):
+    """Bare solder-type USB-C plug in the nice!nano's port, 4 wires from its solder tab looped back down to the
+    usb_nano pads (origin = the pads' centre on the PCB top, +y = back wall)."""
+    g = group('pigtail', parent)
+    ym = 43.0 + 1.27 + 17.4 - 65.0 - 0.0   # nano receptacle mouth, relative to the pads
+    zc = 0.3 + 1.0 + 1.63                  # receptacle centre above the PCB top
+    sh = loft('plug_shell', [(rrect(8.25, 2.4, 1.1, 10), 0), (rrect(8.25, 2.4, 1.1, 10), 7.6)], M['steel'])
+    sh.rotation_euler.x = R(-90); sh.location = (0, ym - 6.4, zc); link(sh, g)
+    ins = loft('plug_body', [(rrect(8.7, 3.1, 1.2, 10), 0), (rrect(8.7, 3.1, 1.2, 10), 1.9)], M['ic'])
+    ins.rotation_euler.x = R(-90); ins.location = (0, ym + 1.2, zc); link(ins, g)
+    tab = box('plug_tab', 9.0, 4.4, 0.8, M['plug_pcb'], 0.3); tab.location = (0, ym + 3.1 + 2.2, zc - 0.4); link(tab, g)
+    for i in range(4):
+        pd = box('plug_pad', 1.5, 1.6, 0.05, M['gold'], 0.0); pd.location = (-3.3 + i * 2.2, ym + 5.9, zc + 0.4); link(pd, g)
+    for i, mm in enumerate(('wire_r', 'wire_w', 'wire_g', 'wire_k')):
+        xt = -3.3 + i * 2.2; xp = -3.81 + i * 2.54; yt = ym + 5.9
+        curve_wire('pw', [(xt, yt, zc + 0.85), (xt, yt + 1.6, zc + 0.75), (xt * 0.5 + xp * 0.5, yt + 2.6, zc - 0.6),
+                          (xp, yt + 1.8, 0.75), (xp, 1.4, 0.6), (xp, 0.0, 0.15)], 0.85, M[mm], g)
+        sj = cyl('solder', 1.5, 0.5, M['solder'], 16); sj.location = (xt, yt + 0.1, zc + 0.4); link(sj, g)
     return g
 
 def usbc_receptacle(parent, name='usbc'):
@@ -391,7 +414,7 @@ def half(side, parent):
         elif n == 'THT2_P10.16':
             g = diode_do41(gC); g.location = (x, y, PCB_TOP); g.rotation_euler.z = R(r)
         elif n == 'THT2_P5.08':
-            g = cyl('ptc', 6.0, 1.6, M['ptc'], 24); g.rotation_euler.x = R(90); g.location = (x, y + 0.8, PCB_TOP + 1.5); link(g, gC)
+            g = cyl('ptc', 6.0, 1.6, M['ptc'], 24); g.location = (x, y, PCB_TOP + 0.5); link(g, gC)   # radial PTC laid flat under the frame
         elif n == 'SW_OS102011MA1Q_THT':
             g = power_switch(gC, s); g.location = ((-10.4 if s < 0 else 2 * CX + 10.4), y, PCB_TOP)
         elif n == 'USB_Wire_Pads_1x04' and f['ref'] == 'J1':
@@ -402,20 +425,22 @@ def half(side, parent):
             g = cyl('screw', 3.8, 1.3, M['blackox'], 24); g.location = (x, y, PCB_TOP); link(g, gC)
             hx = box('hex', 1.5, 1.5, 0.2, M['ic']); hx.location = (0, 0, 1.15); link(hx, g)
         elif n == 'USB_Wire_Pads_1x04' and f['ref'] == 'J2':
-            # USB-C plug pigtail from the nano's port to the usb_nano pads behind it
-            g = group('pigtail', gC); g.location = (x, y, PCB_TOP)
-            pl = box('plug', 10.5, 7.0, 4.0, M['ic'], 1.2); pl.location = (0, -6.5, 0.9); link(pl, g)
-            for i, mm in enumerate(('wire_r', 'wire_w', 'wire_g', 'wire_k')):
-                xo = -3.81 + i * 2.54
-                curve_wire('pw', [(xo * 0.4, -3.2, 2.9), (xo * 0.8, -0.8, 2.4), (xo, 0, 0.6)], 0.8, M[mm], g)
+            # USB-C plug pigtail: bare solder-type plug in the nano's port, wires looped back under it to the pads
+            g = usb_pigtail(gC); g.location = (x, y, PCB_TOP)
     # battery between the inner thumb and the join wall (20 x 30 class LiPo)
     bx_ = 121.6 if s < 0 else 2 * CX - 121.6
     g = battery(gC); g.location = (bx_, -12.3, PCB_TOP + 0.05)
     bp = [f for f in fps if f['name'] == 'Battery_Pads'][0]
-    for i, mm in enumerate(('wire_r', 'wire_k')):
-        dx = -1.27 + 2.54 * i
-        curve_wire('batw', [(bx_ + dx * 2, 4.0, PCB_TOP + 1.0), (bx_ + dx * 2 + 2, 14, PCB_TOP + 2.6),
-                            (bp['x'] + dx, bp['y'] - 2, PCB_TOP + 1.2), (bp['x'] + dx, bp['y'], PCB_TOP + 0.2)], 0.9, M[mm], gC)
+    fx = (lambda v: v) if s < 0 else (lambda v: 2 * CX - v)
+    py = -12.3 + 16.2; zt = PCB_TOP + 0.05 + 2.0; bx0, by0 = 116.0, bp['y']
+    routes = (  # left-half coordinates: the wire lane runs between the resistor and diode columns
+        [(116.3, py, zt), (115.0, py + 1.6, PCB_TOP + 1.3), (113.6, py + 5.0, PCB_TOP + 0.55), (113.6, by0 - 5.0, PCB_TOP + 0.55),
+         (114.0, by0 - 1.8, PCB_TOP + 0.6), (bx0 - 2.0, by0, PCB_TOP + 0.2)],
+        [(117.4, py, zt), (115.9, py + 2.0, PCB_TOP + 1.3), (114.6, py + 5.6, PCB_TOP + 0.55), (114.6, by0 - 5.6, PCB_TOP + 0.55),
+         (116.6, by0 - 3.0, PCB_TOP + 0.6), (bx0 + 2.0, by0 - 1.6, PCB_TOP + 0.6), (bx0 + 2.0, by0, PCB_TOP + 0.2)])
+    for i, pts in enumerate(routes):
+        mm = ('wire_r', 'wire_k')[i if s < 0 else 1 - i]   # pad 1 (+) is the left-hand pad of the unmirrored footprint
+        curve_wire('batw', [(fx(px), py_, pz) for px, py_, pz in pts], 0.9, M[mm], gC)
     # dowel pins (glued in the left half) and join magnets
     from_face = -1 if side == 'left' else 1
     for yy in (-24, 66):
@@ -721,6 +746,27 @@ elif SHOT == 'exploded':
     area('rim', mm_(60, 400, 300), mm_(60, 18, 10), 1.0, 100)
     camera(mm_(-150, -330, 330), mm_(58, 20, -4), lens=50)
 
+elif SHOT in ('pigtail', 'usb_path'):
+    # cutaway: top frame and nice!view lifted off to show the USB-C extension under them
+    def _hidden(o):
+        while o:
+            if o.name.split('.')[0] in ('g_frame', 'nice_view'): return True
+            o = o.parent
+    for o in scene.objects:
+        if _hidden(o): o.hide_render = True
+    desk(0.0)
+    world(0.5)
+    if SHOT == 'pigtail':
+        area('key', mm_(40, -60, 160), mm_(113, 62, 6), 0.35, 40, (1.0, 0.96, 0.9))
+        area('fill', mm_(200, 20, 120), mm_(113, 62, 6), 0.3, 14, (0.85, 0.9, 1.0))
+        area('rim', mm_(113, 200, 90), mm_(113, 62, 6), 0.3, 22)
+        camera(mm_(78, 12, 62), mm_(114, 63, 6), lens=62)
+    else:
+        area('key', mm_(-150, -250, 400), mm_(55, 20, 5), 1.0, 180, (1.0, 0.96, 0.9))
+        area('fill', mm_(400, -150, 250), mm_(55, 20, 5), 0.8, 50, (0.85, 0.9, 1.0))
+        area('rim', mm_(55, 400, 250), mm_(55, 20, 5), 0.8, 80)
+        camera(mm_(40, -190, 230), mm_(58, 16, 0), lens=45)
+
 r = scene.render
 r.engine = 'CYCLES'; scene.cycles.device = 'CPU'
 scene.cycles.samples = SAMPLES; scene.cycles.use_denoising = True
@@ -732,5 +778,5 @@ scene.view_settings.view_transform = 'AgX'; scene.view_settings.look = 'AgX - Me
 r.image_settings.file_format = 'PNG'; r.filepath = OUT
 r.threads_mode = 'AUTO'
 if os.environ.get('SAVE_BLEND'): bpy.ops.wm.save_as_mainfile(filepath=f'{W}/scene_{SHOT}.blend')
-bpy.ops.render.render(write_still=True)
+if not os.environ.get('NORENDER'): bpy.ops.render.render(write_still=True)
 print('WROTE', OUT)
